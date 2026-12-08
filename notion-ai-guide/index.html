@@ -1,0 +1,1259 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Notion AI 团队协作指南</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #fbfbf9;
+        --surface: #ffffff;
+        --panel: #f3f3f0;
+        --code: #f3f3f0;
+        --ink: #1a1a18;
+        --ink2: #5c5c56;
+        --ink3: #8a8a83;
+        --line: #e2e2dc;
+        --line2: #d2d2ca;
+        --accent: #b3352b;
+        --accent-soft: #f9ecea;
+        --accent-ink: #8f2a22;
+        --ok: #1e7a4c;
+        --ok-soft: #e8f3ec;
+        --warn: #8a6100;
+        --warn-soft: #faf1da;
+        --info: #1d5fae;
+        --info-soft: #e9f0fa;
+        --shadow: 0 1px 2px rgba(26,26,24,.05), 0 4px 16px rgba(26,26,24,.05);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #131312;
+          --surface: #1c1c1b;
+          --panel: #232322;
+          --code: #20201f;
+          --ink: #edede8;
+          --ink2: #a9a9a1;
+          --ink3: #7c7c75;
+          --line: #333331;
+          --line2: #454543;
+          --accent: #e0685c;
+          --accent-soft: #37211e;
+          --accent-ink: #f0938a;
+          --ok: #5cb98a;
+          --ok-soft: #1d2f26;
+          --warn: #d9a94e;
+          --warn-soft: #332a16;
+          --info: #7aa8e0;
+          --info-soft: #1d2a3d;
+          --shadow: 0 1px 2px rgba(0,0,0,.3), 0 4px 16px rgba(0,0,0,.25);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+        font-size: 16px;
+        line-height: 1.75;
+        -webkit-font-smoothing: antialiased;
+      }
+      .mono { font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      a { color: var(--accent-ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+      a:hover { text-decoration-color: var(--accent); }
+
+      /* ---------- layout ---------- */
+      .page { max-width: 1220px; margin: 0 auto; padding: 0 20px 80px; }
+      .layout { display: grid; grid-template-columns: 208px minmax(0,1fr); gap: 44px; align-items: start; }
+      .content { max-width: 860px; min-width: 0; }
+      @media (max-width: 900px) {
+        .layout { grid-template-columns: minmax(0,1fr); gap: 0; }
+        .content { max-width: none; }
+      }
+
+      /* ---------- header ---------- */
+      header.intro { padding: 44px 0 8px; max-width: 860px; }
+      .dateline { font-family: "IBM Plex Mono", monospace; font-size: 12.5px; color: var(--ink3); letter-spacing: .02em; margin: 0 0 14px; }
+      h1 { font-size: clamp(30px, 5.4vw, 44px); line-height: 1.18; font-weight: 700; letter-spacing: -0.01em; margin: 0 0 16px; }
+      .lede { font-size: 17.5px; line-height: 1.8; color: var(--ink); margin: 0 0 8px; max-width: 46em; }
+      .lede strong { color: var(--accent-ink); font-weight: 600; }
+      .lede-sub { color: var(--ink2); font-size: 15px; margin: 0 0 26px; }
+      .stats { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--line); background: var(--surface); border-radius: 10px; overflow: hidden; box-shadow: var(--shadow); }
+      .stat { padding: 16px 18px 14px; border-left: 1px solid var(--line); }
+      .stat:first-child { border-left: none; }
+      .stat b { display: block; font-size: 24px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.25; font-variant-numeric: tabular-nums; }
+      .stat span { display: block; font-size: 12.5px; color: var(--ink2); line-height: 1.55; margin-top: 3px; }
+      @media (max-width: 640px) {
+        .stats { grid-template-columns: 1fr 1fr; }
+        .stat:nth-child(3) { border-left: none; }
+        .stat:nth-child(n+3) { border-top: 1px solid var(--line); }
+      }
+
+      /* ---------- nav rail ---------- */
+      nav.rail { position: sticky; top: 24px; padding-top: 34px; }
+      nav.rail .rail-title { font-family: "IBM Plex Mono", monospace; font-size: 11.5px; color: var(--ink3); letter-spacing: .08em; margin: 0 0 10px; }
+      nav.rail ol { list-style: none; margin: 0; padding: 0; counter-reset: rail; }
+      nav.rail li { margin: 0; }
+      nav.rail a {
+        display: flex; gap: 9px; align-items: baseline;
+        padding: 7px 10px; min-height: 36px;
+        color: var(--ink2); text-decoration: none; font-size: 14px; line-height: 1.45;
+        border-radius: 6px;
+      }
+      nav.rail a:hover { background: var(--panel); color: var(--ink); }
+      nav.rail a .n { font-family: "IBM Plex Mono", monospace; font-size: 11.5px; color: var(--accent); flex: none; }
+      @media (max-width: 900px) {
+        nav.rail { position: static; padding-top: 22px; margin-bottom: 6px; }
+        nav.rail .rail-title { display: none; }
+        nav.rail ol { display: flex; flex-wrap: wrap; gap: 6px; }
+        nav.rail a { border: 1px solid var(--line); background: var(--surface); padding: 7px 12px; }
+      }
+
+      /* ---------- sections ---------- */
+      section { padding-top: 52px; scroll-margin-top: 20px; }
+      .sec-head { display: flex; gap: 14px; align-items: baseline; border-bottom: 2px solid var(--ink); padding-bottom: 10px; margin-bottom: 22px; }
+      .sec-head .num { font-family: "IBM Plex Mono", monospace; font-size: 15px; font-weight: 600; color: var(--accent); }
+      .sec-head h2 { font-size: clamp(22px, 3.6vw, 27px); font-weight: 700; line-height: 1.3; margin: 0; letter-spacing: -0.005em; }
+      .sec-head .sub { margin-left: auto; font-size: 13px; color: var(--ink3); text-align: right; flex: none; }
+      @media (max-width: 640px) { .sec-head .sub { display: none; } }
+      h3 { font-size: 18px; font-weight: 600; margin: 30px 0 10px; line-height: 1.45; }
+      h3:first-of-type { margin-top: 6px; }
+      h4 { font-size: 15.5px; font-weight: 600; margin: 20px 0 6px; }
+      p { margin: 0 0 14px; }
+      .small { font-size: 13.5px; color: var(--ink2); }
+      ul.tight, ol.tight { margin: 0 0 14px; padding-left: 1.35em; }
+      ul.tight li, ol.tight li { margin-bottom: 6px; }
+      ul.tight li::marker { color: var(--accent); }
+
+      /* callouts */
+      .callout { border: 1px solid var(--line2); border-radius: 10px; padding: 16px 18px; margin: 18px 0; background: var(--surface); box-shadow: var(--shadow); }
+      .callout .ct { font-weight: 600; font-size: 15px; margin: 0 0 6px; display: flex; gap: 8px; align-items: center; }
+      .callout p:last-child { margin-bottom: 0; }
+      .callout.red { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
+      .callout.green { background: var(--ok-soft); border-color: color-mix(in srgb, var(--ok) 35%, var(--line)); }
+      .callout.amber { background: var(--warn-soft); border-color: color-mix(in srgb, var(--warn) 40%, var(--line)); }
+      .callout.blue { background: var(--info-soft); border-color: color-mix(in srgb, var(--info) 35%, var(--line)); }
+      .verdict-line { font-size: 19px; line-height: 1.65; font-weight: 600; margin: 0; }
+      .verdict-line em { font-style: normal; color: var(--accent-ink); }
+
+      /* tables */
+      .tbl-wrap { margin: 14px 0 22px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--surface); box-shadow: var(--shadow); }
+      table.tbl { width: 100%; border-collapse: collapse; font-size: 14.5px; line-height: 1.6; }
+      table.tbl caption { text-align: left; font-weight: 600; font-size: 15px; padding: 13px 16px 4px; }
+      table.tbl th { text-align: left; font-weight: 600; font-size: 12.5px; color: var(--ink2); letter-spacing: .03em; padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--panel); vertical-align: top; }
+      table.tbl td { padding: 11px 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
+      table.tbl tr:last-child td { border-bottom: none; }
+      table.tbl td.hd { font-weight: 600; white-space: nowrap; }
+      .where { display: inline-block; font-weight: 600; font-size: 13px; padding: 1px 9px; border-radius: 99px; white-space: nowrap; }
+      .where.notion { background: var(--info-soft); color: var(--info); }
+      .where.github { background: var(--panel); color: var(--ink); border: 1px solid var(--line2); }
+      .where.both { background: var(--ok-soft); color: var(--ok); }
+      .where.local { background: var(--warn-soft); color: var(--warn); }
+      @media (max-width: 640px) {
+        .tbl-wrap { border: none; background: transparent; box-shadow: none; overflow: visible; }
+        table.tbl, table.tbl tbody, table.tbl tr, table.tbl td { display: block; width: 100%; }
+        table.tbl thead { display: none; }
+        table.tbl caption { padding-left: 2px; }
+        table.tbl tr { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; margin-bottom: 10px; padding: 6px 0; box-shadow: var(--shadow); }
+        table.tbl td { border-bottom: none; padding: 5px 16px; }
+        table.tbl td[data-label]::before { content: attr(data-label); display: block; font-size: 11.5px; font-weight: 600; color: var(--ink3); letter-spacing: .04em; margin-bottom: 1px; }
+        table.tbl td.hd { white-space: normal; font-size: 15px; padding-top: 10px; }
+      }
+
+      /* pain list */
+      .pains { list-style: none; margin: 0 0 20px; padding: 0; counter-reset: pain; }
+      .pains li { display: grid; grid-template-columns: 40px 1fr; gap: 6px 14px; padding: 15px 0; border-bottom: 1px solid var(--line); }
+      .pains li:last-child { border-bottom: none; }
+      .pains .pn { font-family: "IBM Plex Mono", monospace; font-size: 20px; font-weight: 600; color: var(--accent); line-height: 1.3; }
+      .pains b { display: block; font-size: 16px; margin-bottom: 2px; }
+      .pains p { margin: 0; color: var(--ink2); font-size: 14.5px; }
+      .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 16px 0 8px; }
+      @media (max-width: 700px) { .two-col { grid-template-columns: 1fr; } }
+      .mini-card { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 16px 18px; box-shadow: var(--shadow); }
+      .mini-card h4 { margin-top: 0; }
+      .mini-card ul { margin: 0; padding-left: 1.3em; }
+      .mini-card li { margin-bottom: 7px; font-size: 14.5px; }
+      .mini-card li:last-child { margin-bottom: 0; }
+
+      /* code blocks */
+      .codebox { position: relative; margin: 14px 0 22px; }
+      .codebox pre {
+        margin: 0; background: var(--code); border: 1px solid var(--line); border-radius: 10px;
+        padding: 16px 18px; font-family: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+        font-size: 13px; line-height: 1.7; overflow-x: auto; white-space: pre; color: var(--ink);
+      }
+      .codebox .cb-label { font-family: "IBM Plex Mono", monospace; font-size: 11.5px; color: var(--ink3); letter-spacing: .05em; margin: 0 0 6px; }
+      @media (max-width: 640px) {
+        /* 示意图 / 模板类代码块在窄屏换行，避免内部横向滚动；命令块保留滚动（有一键复制） */
+        pre.wrap-pre { white-space: pre-wrap; word-break: break-word; }
+      }
+      .copy-btn {
+        position: absolute; top: 8px; right: 8px;
+        font-family: inherit; font-size: 12.5px; font-weight: 500;
+        background: var(--surface); color: var(--ink2); border: 1px solid var(--line2);
+        border-radius: 7px; padding: 0 12px; min-height: 36px; cursor: pointer;
+      }
+      .copy-btn:hover { color: var(--ink); border-color: var(--ink3); }
+      .copy-btn.done { color: var(--ok); border-color: var(--ok); }
+      .codebox.has-label .copy-btn { top: 32px; }
+      blockquote.instr {
+        margin: 14px 0 20px; padding: 14px 18px; background: var(--panel);
+        border-radius: 10px; font-size: 15px; line-height: 1.8; border: 1px solid var(--line);
+      }
+      blockquote.instr p { margin: 0; }
+
+      /* flow chain */
+      .chain { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; margin: 14px 0 8px; }
+      .chain .step { flex: 1 1 150px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; box-shadow: var(--shadow); }
+      .chain .step b { display: block; font-size: 14px; margin-bottom: 2px; }
+      .chain .step span { font-size: 13px; color: var(--ink2); line-height: 1.55; display: block; }
+      .chain .arrow { align-self: center; color: var(--accent); font-weight: 700; flex: none; }
+      @media (max-width: 640px) { .chain .arrow { transform: rotate(90deg); margin: 0 auto; } .chain { flex-direction: column; } .chain .step { flex: none; } }
+
+      /* details / databases */
+      details.db { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); margin-bottom: 12px; box-shadow: var(--shadow); overflow: hidden; }
+      details.db summary {
+        cursor: pointer; padding: 14px 18px; min-height: 52px;
+        display: flex; align-items: center; gap: 12px; list-style: none; font-weight: 600; font-size: 16px;
+      }
+      details.db summary::-webkit-details-marker { display: none; }
+      details.db summary .tag { font-family: "IBM Plex Mono", monospace; font-size: 11px; font-weight: 500; color: var(--ink3); border: 1px solid var(--line2); border-radius: 99px; padding: 1px 9px; white-space: nowrap; }
+      details.db summary .chev { margin-left: auto; color: var(--ink3); transition: transform .18s ease; flex: none; }
+      details.db[open ] summary .chev { transform: rotate(180deg); }
+      details.db .db-body { padding: 2px 18px 16px; border-top: 1px solid var(--line); }
+      details.db .tbl-wrap { box-shadow: none; margin-bottom: 12px; }
+      .views-line { font-size: 13.5px; color: var(--ink2); margin: 0; }
+      .views-line b { color: var(--ink); }
+
+      /* features */
+      .feat { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 18px 20px; margin-bottom: 14px; box-shadow: var(--shadow); }
+      .feat .f-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 6px; }
+      .feat h3 { margin: 0; font-size: 17px; }
+      .badge { font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 99px; white-space: nowrap; }
+      .badge.biz { background: var(--accent-soft); color: var(--accent-ink); }
+      .badge.free { background: var(--ok-soft); color: var(--ok); }
+      .badge.beta { background: var(--warn-soft); color: var(--warn); }
+      .badge.info { background: var(--info-soft); color: var(--info); }
+      .feat p { font-size: 14.5px; margin-bottom: 8px; }
+      .feat p:last-child { margin-bottom: 0; }
+      .feat .limit { color: var(--ink2); font-size: 13.5px; }
+
+      /* timeline */
+      .timeline { list-style: none; margin: 6px 0 20px; padding: 0; }
+      .timeline li { display: grid; grid-template-columns: 118px 1fr; gap: 4px 16px; padding: 9px 0; border-bottom: 1px dashed var(--line); font-size: 14.5px; }
+      .timeline li:last-child { border-bottom: none; }
+      .timeline .d { font-family: "IBM Plex Mono", monospace; font-size: 13px; color: var(--accent-ink); font-weight: 500; padding-top: 2px; }
+      @media (max-width: 560px) { .timeline li { grid-template-columns: 1fr; gap: 0; } }
+
+      /* plan picker */
+      .picker { border: 1px solid var(--line2); border-radius: 12px; background: var(--surface); padding: 20px; margin: 20px 0; box-shadow: var(--shadow); }
+      .picker h3 { margin-top: 0; }
+      .q { margin-bottom: 16px; }
+      .q .q-t { font-weight: 600; font-size: 15px; margin: 0 0 8px; }
+      .opts { display: flex; flex-wrap: wrap; gap: 8px; }
+      .opt {
+        font-family: inherit; font-size: 14px; line-height: 1.4; text-align: left;
+        background: var(--panel); color: var(--ink); border: 1px solid var(--line2);
+        border-radius: 9px; padding: 9px 14px; min-height: 44px; cursor: pointer; flex: 1 1 200px;
+      }
+      .opt:hover { border-color: var(--ink3); }
+      .opt[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+      .picker-result { border-top: 1px solid var(--line); padding-top: 14px; margin-top: 4px; }
+      .picker-result .pr-plan { font-size: 19px; font-weight: 700; margin: 0 0 4px; }
+      .picker-result p { margin: 0; font-size: 14.5px; color: var(--ink2); }
+
+      /* tabs */
+      .tabs { margin: 14px 0 20px; }
+      .tab-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 0; }
+      .tab-bar button {
+        font-family: inherit; font-size: 13.5px; font-weight: 500;
+        background: transparent; color: var(--ink2); border: 1px solid var(--line);
+        border-bottom: none; border-radius: 9px 9px 0 0; padding: 0 14px; min-height: 40px; cursor: pointer;
+      }
+      .tab-bar button[aria-selected="true"] { background: var(--code); color: var(--ink); font-weight: 600; border-color: var(--line2); }
+      .tab-panel { border: 1px solid var(--line2); border-radius: 0 10px 10px 10px; background: var(--surface); padding: 16px 18px; }
+      .tab-panel .codebox { margin: 8px 0 10px; }
+      .tab-panel p { font-size: 14.5px; }
+      .tab-panel p:last-child { margin-bottom: 0; }
+
+      /* checklists (styled list items, not inputs) */
+      ul.checks { list-style: none; margin: 0 0 14px; padding: 0; }
+      ul.checks li { position: relative; padding: 5px 0 5px 30px; font-size: 14.5px; }
+      ul.checks li::before {
+        content: ""; position: absolute; left: 2px; top: 9px; width: 15px; height: 15px;
+        border: 1.5px solid var(--line2); border-radius: 4px; background: var(--surface);
+      }
+      ul.rules { list-style: none; margin: 0 0 14px; padding: 0; counter-reset: rule; }
+      ul.rules li { position: relative; padding: 8px 0 8px 40px; font-size: 15px; border-bottom: 1px dashed var(--line); }
+      ul.rules li:last-child { border-bottom: none; }
+      ul.rules li::before {
+        counter-increment: rule; content: counter(rule);
+        position: absolute; left: 0; top: 8px; width: 26px; height: 26px; border-radius: 50%;
+        background: var(--accent-soft); color: var(--accent-ink);
+        font-family: "IBM Plex Mono", monospace; font-size: 13px; font-weight: 600;
+        display: flex; align-items: center; justify-content: center;
+      }
+
+      /* day plan */
+      .days { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 16px 0; }
+      @media (max-width: 700px) { .days { grid-template-columns: 1fr; } }
+      .day { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 16px 18px; box-shadow: var(--shadow); }
+      .day .d-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; }
+      .day .d-num { font-family: "IBM Plex Mono", monospace; font-weight: 600; font-size: 13px; color: var(--surface); background: var(--accent); border-radius: 6px; padding: 2px 9px; }
+      .day h3 { margin: 0; font-size: 16px; }
+      .day .d-time { margin-left: auto; font-size: 12.5px; color: var(--ink3); font-family: "IBM Plex Mono", monospace; flex: none; }
+      .day ul.checks { margin-bottom: 0; }
+      .day ul.checks li { font-size: 14px; }
+
+      /* day loop */
+      .loop { list-style: none; margin: 6px 0 18px; padding: 0; }
+      .loop li { display: grid; grid-template-columns: 108px 1fr; gap: 4px 16px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+      .loop li:last-child { border-bottom: none; }
+      .loop .when { font-family: "IBM Plex Mono", monospace; font-size: 12.5px; font-weight: 600; color: var(--accent-ink); padding-top: 3px; }
+      .loop b { display: block; font-size: 15.5px; margin-bottom: 2px; }
+      .loop p { margin: 0; font-size: 14.5px; color: var(--ink2); }
+      @media (max-width: 560px) { .loop li { grid-template-columns: 1fr; } }
+
+      /* sources */
+      .sources { font-size: 13.5px; }
+      .sources li { margin-bottom: 7px; word-break: break-all; }
+      .src-note { font-size: 12px; color: var(--ok); font-weight: 600; white-space: nowrap; }
+      footer { margin-top: 60px; border-top: 1px solid var(--line); padding-top: 18px; font-size: 13px; color: var(--ink3); max-width: 860px; }
+      .toast {
+        position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%) translateY(16px);
+        background: var(--ink); color: var(--bg); font-size: 13.5px; font-weight: 500;
+        padding: 9px 18px; border-radius: 99px; opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s ease; z-index: 50;
+      }
+      .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+      /* ---------- state-change transitions & focus (item 5) ---------- */
+      /* Panel/tab state swaps fade via opacity only — never displacement or scale. */
+      @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+      .tab-panel:not([hidden]) { animation: fadeIn .18s ease; }
+      details.db[open] .db-body { animation: fadeIn .18s ease; }
+      @media (prefers-reduced-motion: reduce) {
+        /* Reduced motion: drop all transform movement/scale (chevron snap, toast
+           no longer slides); keep only the state change + ~150ms fade. */
+        details.db summary .chev { transition: none; }
+        .toast { transform: translateX(-50%); transition: opacity .15s ease; }
+        .tab-panel:not([hidden]), details.db[open] .db-body { animation-duration: .15s; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <header class="intro">
+        <p class="dateline">研究报告整理 · 功能与价格核查于 2026-12-02 · 来源见文末</p>
+        <h1>Notion AI 团队协作指南</h1>
+        <p class="lede">结论先行：不要「搬家到 Notion」，要<strong>分工</strong>——<strong>Notion 做实时工作台，GitHub 做代码与版本档案库</strong>。把正在进行的事（任务、决策、SOP、实验日志、AI 交接单）搬进 Notion 的数据库，把代码、原始数据和需要精确回滚的东西留在 GitHub。</p>
+        <p class="lede-sub">适用场景：一个人 + 多个 AI 助手（Muse、Grok、Claude、Cursor），跨实验室研究、个人知识库、投资系统、生活规划等长期项目协作。下面依次讲：怎么分工、为什么 GitHub-only 慢、怎么搭、AI 功能与价格怎么选、外部 AI 怎么接进来、每天怎么跑、有哪些坑、第一周怎么开始。</p>
+        <div class="stats">
+          <div class="stat"><b>$0</b><span>起步成本：只用外部 AI 时，官方 MCP 对所有计划开放，Free 即可读写 Notion</span></div>
+          <div class="stat"><b>$20<span style="font-size:14px;font-weight:500">/人/月</span></b><span>Business 年付：Notion 自带 Agent、Custom Agents、会议纪要、企业搜索都在这一档</span></div>
+          <div class="stat"><b>$10<span style="font-size:14px;font-weight:500"> / 1,000</span></b><span>Custom Agents / Workers 的 credits 单价，另行计费、按月清零不结转</span></div>
+          <div class="stat"><b>7 天</b><span>Free 计划的页面历史只有 7 天——所以交接要「只追加不覆盖」+ 每周冷备份</span></div>
+        </div>
+      </header>
+
+      <div class="layout">
+        <nav class="rail" aria-label="目录">
+          <p class="rail-title">目录</p>
+          <ol>
+            <li><a href="#split"><span class="n">01</span>分工架构</a></li>
+            <li><a href="#why"><span class="n">02</span>为什么 GitHub-only 慢</a></li>
+            <li><a href="#setup"><span class="n">03</span>搭建：结构与数据库</a></li>
+            <li><a href="#ai"><span class="n">04</span>AI 功能与定价</a></li>
+            <li><a href="#connect"><span class="n">05</span>外部 AI 接入</a></li>
+            <li><a href="#workflow"><span class="n">06</span>每日工作流与交接模板</a></li>
+            <li><a href="#risks"><span class="n">07</span>局限与风险</a></li>
+            <li><a href="#week"><span class="n">08</span>第一周迁移计划</a></li>
+            <li><a href="#open"><span class="n">09</span>待确认事项</a></li>
+            <li><a href="#sources"><span class="n">10</span>来源</a></li>
+          </ol>
+        </nav>
+
+        <main class="content">
+          <!-- ============ 01 分工 ============ -->
+          <section id="split">
+            <div class="sec-head"><span class="num">01</span><h2>分工架构：什么放 Notion，什么留 GitHub</h2><span class="sub">Notion 是现在进行时<br />GitHub 是过去完成时 + 代码</span></div>
+            <p>判断一个东西放哪，只问一句：<b>它每天都在变、需要被 AI 随时读写吗？</b>是 → Notion；<b>30 天后还要能精确复现、审计、回滚吗？</b>是 → GitHub。下面这张表可以直接贴在工作区首页。</p>
+            <div class="tbl-wrap">
+              <table class="tbl">
+                <thead><tr><th style="width:22%">内容</th><th style="width:16%">放哪里</th><th>为什么 / 怎么同步</th></tr></thead>
+                <tbody>
+                  <tr><td class="hd">决策 Decisions</td><td><span class="where notion">Notion</span></td><td data-label="说明">需要被检索、被引用，AI 写新方案时能自动查到；每周导出到 GitHub 的 <span class="mono">decisions/</span> 存档。</td></tr>
+                  <tr><td class="hd">SOP 标准操作程序</td><td><span class="where notion">Notion</span></td><td data-label="说明">经常改，要加图、表、检查清单，实验时边看边打勾；定稿版（v1.0 / v2.0）快照进 GitHub 的 <span class="mono">sop-archive/</span>。</td></tr>
+                  <tr><td class="hd">实验日志</td><td><span class="where notion">Notion</span></td><td data-label="说明">每天一行，按日期 / 项目 / 样品筛选，AI 可汇总「本周做了什么」；原始数据文件本身在 GitHub LFS 或本地，Notion 只存链接 + 摘要。</td></tr>
+                  <tr><td class="hd">任务 Tasks</td><td><span class="where notion">Notion</span></td><td data-label="说明">状态实时变，需要看板、截止提醒、跨 AI 交接；关闭的任务每周归档导出到 GitHub。</td></tr>
+                  <tr><td class="hd">AI 交接单 Handoffs</td><td><span class="where both">两边</span></td><td data-label="说明">主本在 Notion 数据库（AI Inbox），下一个 AI 打开即读，不用 pull；同时写一份 Markdown 快照进 GitHub 的 <span class="mono">handoffs/</span>，防 Notion 故障。</td></tr>
+                  <tr><td class="hd">长期记忆 / Persona / Routines</td><td><span class="where both">两边</span></td><td data-label="说明">Notion 一份供 AI 读（工作副本），GitHub 一份是权威版（主副本），冲突时以 GitHub 为准；每月人工对一次。</td></tr>
+                  <tr><td class="hd">代码、Skills 脚本、自动化代码</td><td><span class="where github">GitHub</span></td><td data-label="说明">唯一存放处，需要 PR、测试、版本管理；Notion 里只放链接 + 一句话说明。</td></tr>
+                  <tr><td class="hd">原始数据、大文件（&gt;100 MB）、视频</td><td><span class="where github">GitHub LFS / 云盘</span></td><td data-label="说明">GitHub 普通推送硬上限 100 MiB；走 LFS / Releases / 对象存储，Notion 里只放链接。</td></tr>
+                  <tr><td class="hd">投资 / 金钱系统</td><td><span class="where notion">Notion（脱敏）</span></td><td data-label="说明">账户、持仓、流水摘要做成数据库看仪表盘和月度汇总；真实账号、密码、完整流水绝不进 Notion，原始 CSV 留本地加密盘。</td></tr>
+                  <tr><td class="hd">个人生活规划</td><td><span class="where notion">Notion（私人区）</span></td><td data-label="说明">日历、习惯、目标、复盘放单独的私人 Teamspace，不共享给任何 AI 连接。</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="two-col">
+              <div class="mini-card">
+                <h4>铁律一：单一事实来源</h4>
+                <p class="small" style="margin:0">每个事实只在一个地方是「活的」。例如「实验 X 的下一步」只在 Notion 的交接单里是活的，GitHub 里的是快照；反过来「SOP v2.0 定稿文本」只在 GitHub 的 tag 里是活的。写之前先问：<b>这句话的权威版在哪里？</b></p>
+              </div>
+              <div class="mini-card">
+                <h4>铁律二：链接而不是复制</h4>
+                <p class="small" style="margin:0">Notion 页面里贴 GitHub 文件链接，GitHub 的 README 里贴 Notion 页面链接。同一段内容复制粘贴超过两次，两个版本必然分叉，最后谁也不知道哪个是真的。</p>
+              </div>
+            </div>
+
+            <h3>备份链：保留每小时备份的习惯，只改备份对象</h3>
+            <div class="chain">
+              <div class="step"><b>Notion 实时工作</b><span>任务、交接、日志每天在这里变</span></div>
+              <span class="arrow">→</span>
+              <div class="step"><b>每天：内置导出</b><span>Settings → Export，导出 Markdown + CSV 存本地</span></div>
+              <span class="arrow">→</span>
+              <div class="step"><b>每周：脚本转存</b><span>经 API 把决策 / SOP / 实验日志转 Markdown，提交到 GitHub 私有仓</span></div>
+              <span class="arrow">→</span>
+              <div class="step"><b>每小时：原有备份不变</b><span>GitHub 仓库的备份机制照旧，现在它备份的是代码 + Notion 快照</span></div>
+            </div>
+            <p class="small">注意：Notion 官方导出会把数据库关系打平成静态 CSV、内部链接可能断裂、附件散到单独文件夹。所以导出是「灾难恢复」，不是「无损迁移」——不要指望导出文件能 1:1 还原数据库。</p>
+          </section>
+
+          <!-- ============ 02 为什么慢 ============ -->
+          <section id="why">
+            <div class="sec-head"><span class="num">02</span><h2>为什么 GitHub-only 低效</h2><span class="sub">版本控制 ≠ 实时工作台</span></div>
+            <ol class="pains">
+              <li><span class="pn">1</span><div><b>交接变成「发布仪式」</b><p>改一个 SOP 要 commit → push → 另一个 AI 再 pull → 读文件。每一次上下文传递都是一次发布；GitHub 里没有「当前状态」，只有「某个 commit 时的状态」。</p></div></li>
+              <li><span class="pn">2</span><div><b>可读性差</b><p>Markdown 在仓库里是纯文本；表格、看板、时间线、日历都要靠渲染或外部工具；SOP 里插图、检查表、嵌入 PDF 体验差。人和 AI 都要先解析文件结构，再理解内容。</p></div></li>
+              <li><span class="pn">3</span><div><b>搜索是全文检索，不是问答</b><p>GitHub 搜索按仓库切分，跨仓库、跨文件夹检索弱；想找「上周关于某个实验的那个决定」只能 grep。多仓库 = 多个搜索孤岛，这一点在 GitHub Wiki 与 Notion 的对比评测中被反复指出。</p></div></li>
+              <li><span class="pn">4</span><div><b>没有实时协作状态</b><p>没有「进行中 / 待复核 / 已归档」的实时视图，任务状态藏在 Markdown 的勾选框或文件名里；两个 AI 同时改同一文件必然冲突。状态靠约定，而不是靠数据库字段。</p></div></li>
+              <li><span class="pn">5</span><div><b>非技术摩擦</b><p>生活规划、投资笔记、实验记录不是代码，branch、PR、rebase 对这些内容是过度工程。有工程手册作者的原话：GitHub 上改个错别字要「Days」，现代 wiki 只要「Seconds」。流程成本高于内容价值，久了就不更新，文档先腐烂。</p></div></li>
+              <li><span class="pn">6</span><div><b>二进制 / 大文件是硬伤</b><p>GitHub 官方限制：浏览器上传 ≤25 MiB；文件 &gt;50 MiB 警告；<b>&gt;100 MiB 直接拒绝推送</b>（须用 Git LFS）；仓库建议 &lt;1 GB、强烈建议 &lt;5 GB。实验原始数据、视频、PDF 报告放进去很快把仓库拖垮——Git 本来就不是为大文件设计的。</p></div></li>
+            </ol>
+
+            <div class="two-col">
+              <div class="mini-card">
+                <h4>Notion 解决什么</h4>
+                <ul>
+                  <li><b>打开即最新</b>：一个页面就是最新状态，无需 pull；评论、@提及、实时编辑原生支持。</li>
+                  <li><b>数据库而不是文件夹</b>：任务、项目、决策、实验都是「行」，有状态、负责人、截止日期、关联与汇总，一键切换看板 / 时间线 / 日历 / 表格视图。</li>
+                  <li><b>跨库检索 + AI 问答</b>：问一句「上周那个实验为什么换了缓冲液」，可跨页面、数据库和已连接应用给带引用的答案，而不是返回 10 个文件链接。</li>
+                  <li><b>低摩擦编辑</b>：改 SOP 一句话就是改一句话；模板一键生成实验记录和交接单。</li>
+                  <li><b>AI 可直接读写</b>：通过官方 MCP，Claude / Cursor 不用你复制粘贴就能读 SOP、写交接页（见第 05 节）。</li>
+                </ul>
+              </div>
+              <div class="mini-card">
+                <h4>Notion 不解决什么（GitHub 仍必须留）</h4>
+                <ul>
+                  <li><b>真正的版本控制</b>：分支、PR 评审、逐行 diff、blame、回滚到任意 commit——代码和需评审的文本留 GitHub。</li>
+                  <li><b>大文件与原始数据</b>：付费版单文件上限 5 GB，但那只是「附件」，不是版本化数据；数据库单次查询上限 10,000 行。</li>
+                  <li><b>离线与数据主权</b>：无端到端加密；离线模式 2025 年 8 月才上线，仅桌面 / 移动端、需逐页下载、数据库仅前 50 行。核心记忆留本地 Git + Obsidian 镜像。</li>
+                  <li><b>精确可复现的自动化</b>：Notion 的自动化和 Custom Agents 是「尽力而为」的 AI，不保证每次输出格式一致；定时备份、校验这类必须确定的事留给脚本 / GitHub Actions。</li>
+                  <li><b>长期归档与审计</b>：页面历史 Free 7 天 / Plus 30 天 / Business 90 天，过期无法恢复；每周导出到 GitHub 做冷备份不能省。</li>
+                </ul>
+              </div>
+            </div>
+          </section>
+
+          <!-- ============ 03 搭建 ============ -->
+          <section id="setup">
+            <div class="sec-head"><span class="num">03</span><h2>搭建：工作区结构、数据库、视图、模板</h2><span class="sub">先建 3 个库，其余按需加</span></div>
+
+            <h3>工作区与 Teamspaces：按可见性分，不按项目分</h3>
+            <p>单用户最容易犯的错是「一个页面堆所有东西」。一个 workspace、一个付费席位即可，按<b>谁能看</b>划分 Teamspace：</p>
+            <div class="codebox">
+              <p class="cb-label">WORKSPACE 结构</p>
+              <pre class="wrap-pre">我的工作区（1 个 workspace）
+├── 公开区 Open Teamspace —— 所有 AI 都能读
+│   └── Home（仪表盘，见本节末尾）
+├── Lab（Private）—— SOPs、Experiment Logs、Lab Projects
+├── Money（Private）—— 投资系统、账户摘要、月度复盘（脱敏）
+├── Knowledge（Open）—— 个人知识库、读书笔记、灵感
+├── Life（Private）—— 生活规划、习惯、健康、日记（不接任何 AI 连接）
+└── AI Hub（Open）—— Handoffs、Memory、Decisions、Tasks（全局）</pre>
+            </div>
+            <div class="callout amber">
+              <p class="ct">权限要点</p>
+              <p>Private Teamspace 是 <b>Business 才有的功能</b>（Plus 只有 open / closed）。用 Free / Plus 时，用「页面权限 + 不分享给连接」近似实现：Life / Money 页面设为仅自己可见，不授权给任何 Integration / MCP 连接。给 AI 的 MCP 授权按 Teamspace 切：只授权 <span class="mono">AI Hub + Lab + Knowledge</span>，不授权 Money / Life——因为 MCP 的权限等于你本人的账号权限（见第 05 节）。</p>
+            </div>
+
+            <h3>七个数据库：点开看每个库的字段表</h3>
+            <p>建库顺序：<b>Tasks → Handoffs → Projects</b>（第一周只建这 3 个），第二周再加 Decisions / SOPs / Experiment Logs / Memory。一次建 7 个必烂尾。</p>
+
+            <details class="db" open>
+              <summary>① Projects 项目库<span class="tag">第一周建</span><span class="chev">▾</span></summary>
+              <div class="db-body">
+                <p class="small">一项目一行，是所有任务、决策、实验日志的挂靠点。</p>
+                <div class="tbl-wrap"><table class="tbl">
+                  <thead><tr><th style="width:26%">属性</th><th style="width:18%">类型</th><th>选项 / 说明</th></tr></thead>
+                  <tbody>
+                    <tr><td class="hd">Name</td><td>Title</td><td data-label="说明">项目名，如「Lab-免疫组化优化」「投资-2026再平衡」</td></tr>
+                    <tr><td class="hd">Area</td><td>Select</td><td data-label="说明">Lab / Knowledge / Money / Life</td></tr>
+                    <tr><td class="hd">Status</td><td>Status</td><td data-label="说明">规划中 / 进行中 / 暂停 / 已完成 / 已归档</td></tr>
+                    <tr><td class="hd">Owner</td><td>Person</td><td data-label="说明">你（单用户先留着，以后加人不用改结构）</td></tr>
+                    <tr><td class="hd">Dates</td><td>Date</td><td data-label="说明">开 End date，起止日期供 Timeline 用</td></tr>
+                    <tr><td class="hd">Priority</td><td>Select</td><td data-label="说明">P0 / P1 / P2</td></tr>
+                    <tr><td class="hd">Summary</td><td>Text</td><td data-label="说明">一句话：这个项目要交付什么结果</td></tr>
+                    <tr><td class="hd">Tasks</td><td>Relation</td><td data-label="说明">关联 Tasks（双向），自动汇总</td></tr>
+                    <tr><td class="hd">% Done</td><td>Rollup / Formula</td><td data-label="说明">由 Tasks.Status 计算已完成占比，格式 %</td></tr>
+                    <tr><td class="hd">Last update</td><td>Rollup</td><td data-label="说明">取 Tasks.Due 的最新日期</td></tr>
+                  </tbody>
+                </table></div>
+                <p class="views-line"><b>视图：</b>Board（按 Status 分组，隐藏 Done）｜ Timeline（用 Dates）｜ Table（按 Area 筛选）</p>
+              </div>
+            </details>
+
+            <details class="db" open>
+              <summary>② Tasks 任务库<span class="tag">第一周建 · 唯一事实来源</span><span class="chev">▾</span></summary>
+              <div class="db-body">
+                <p class="small">一任务一行。关键设计：<b>Assignee 里把 AI 当负责人</b>——这是多 AI 协作能跑起来的前提。</p>
+                <div class="tbl-wrap"><table class="tbl">
+                  <thead><tr><th style="width:26%">属性</th><th style="width:18%">类型</th><th>选项 / 说明</th></tr></thead>
+                  <tbody>
+                    <tr><td class="hd">Task</td><td>Title</td><td data-label="说明">动词开头，如「跑第 3 批 Western blot」</td></tr>
+                    <tr><td class="hd">Project</td><td>Relation</td><td data-label="说明">关联 Projects（双向，<b>必填</b>）——每个任务必须属于一个项目，不许有「浮任务」</td></tr>
+                    <tr><td class="hd">Status</td><td>Status</td><td data-label="说明">未开始 / 进行中 / 待复核 / 已完成 / 已取消</td></tr>
+                    <tr><td class="hd">Assignee</td><td>Select</td><td data-label="说明">我 / Muse / Grok / Claude / Cursor / Notion Agent</td></tr>
+                    <tr><td class="hd">Due</td><td>Date</td><td data-label="说明">截止日</td></tr>
+                    <tr><td class="hd">Priority</td><td>Select</td><td data-label="说明">高 / 中 / 低</td></tr>
+                    <tr><td class="hd">Handoff</td><td>Relation</td><td data-label="说明">关联 Handoffs，本任务最近一次交接单</td></tr>
+                    <tr><td class="hd">Notes</td><td>Text</td><td data-label="说明">一句话上下文</td></tr>
+                    <tr><td class="hd">Done ✓</td><td>Formula</td><td data-label="说明"><span class="mono">prop("Status")=="已完成"</span>，供 Projects 的 Rollup 计数用</td></tr>
+                  </tbody>
+                </table></div>
+                <p class="views-line"><b>视图（每天只看这 4 个）：</b>「我的今日」（Assignee=我，Status≠已完成，按 Due 排序）｜ Kanban（按 Status）｜ Calendar（按 Due）｜「AI 待办」（Assignee 是任一 AI，Status=进行中）</p>
+              </div>
+            </details>
+
+            <details class="db" open>
+              <summary>③ Handoffs 交接单 / AI Inbox<span class="tag">第一周建 · 协作核心</span><span class="chev">▾</span></summary>
+              <div class="db-body">
+                <p class="small">多 AI 协作的核心库。正文用第 06 节的固定模板；<b>规则：交接单只追加、不覆盖</b>——新进展写新的一页，绝不改写上一位 AI 写的内容。</p>
+                <div class="tbl-wrap"><table class="tbl">
+                  <thead><tr><th style="width:26%">属性</th><th style="width:18%">类型</th><th>选项 / 说明</th></tr></thead>
+                  <tbody>
+                    <tr><td class="hd">Title</td><td>Title</td><td data-label="说明">格式「[项目] 任务名 — 从 A → B」，如「[Lab] WB优化 — Claude → Cursor」</td></tr>
+                    <tr><td class="hd">From AI</td><td>Select</td><td data-label="说明">Muse / Grok / Claude / Cursor / 我 / Notion Agent</td></tr>
+                    <tr><td class="hd">To AI</td><td>Select</td><td data-label="说明">同上</td></tr>
+                    <tr><td class="hd">Project</td><td>Relation</td><td data-label="说明">关联 Projects</td></tr>
+                    <tr><td class="hd">Task</td><td>Relation</td><td data-label="说明">关联 Tasks</td></tr>
+                    <tr><td class="hd">Status</td><td>Status</td><td data-label="说明">草稿 / 待接手 / 进行中 / 待复核 / 已关闭（<b>只有你能改成「已关闭」</b>）</td></tr>
+                    <tr><td class="hd">Created</td><td>Created time</td><td data-label="说明">自动生成</td></tr>
+                    <tr><td class="hd">Next step</td><td>Text</td><td data-label="说明">下一步只写一件事</td></tr>
+                    <tr><td class="hd">Files / Links</td><td>URL / Text</td><td data-label="说明">GitHub 链接、数据链接（不贴文件本身）</td></tr>
+                    <tr><td class="hd">Verified by</td><td>Person / Select</td><td data-label="说明">人工复核人（就是你）+ 复核日期</td></tr>
+                  </tbody>
+                </table></div>
+                <p class="views-line"><b>视图：</b>「待接手」（Status=待接手）｜「待复核」（Status=待复核）｜ 按 Project 分组总览</p>
+              </div>
+            </details>
+
+            <details class="db">
+              <summary>④ Decisions 决策库<span class="tag">第二周加</span><span class="chev">▾</span></summary>
+              <div class="db-body">
+                <p class="small">防止 AI 反复问同一个问题。把「先读 Decisions 库，再动手」写进每个 AI 的开场指令。</p>
+                <div class="tbl-wrap"><table class="tbl">
+                  <thead><tr><th style="width:26%">属性</th><th style="width:18%">类型</th><th>选项 / 说明</th></tr></thead>
+                  <tbody>
+                    <tr><td class="hd">Decision</td><td>Title</td><td data-label="说明">如「选用 5% BSA 而非 10% 血清封闭」</td></tr>
+                    <tr><td class="hd">Project</td><td>Relation</td><td data-label="说明">关联 Projects</td></tr>
+                    <tr><td class="hd">Date</td><td>Date</td><td data-label="说明">决策日期</td></tr>
+                    <tr><td class="hd">Status</td><td>Select</td><td data-label="说明">生效中 / 已废弃 / 待复核</td></tr>
+                    <tr><td class="hd">Rationale</td><td>Text</td><td data-label="说明">为什么（附证据链接）</td></tr>
+                    <tr><td class="hd">Alternatives</td><td>Text</td><td data-label="说明">考虑过什么、为什么没选</td></tr>
+                    <tr><td class="hd">Decided by</td><td>Select</td><td data-label="说明">我 / Claude / Grok / Muse / Cursor</td></tr>
+                  </tbody>
+                </table></div>
+              </div>
+            </details>
+
+            <details class="db">
+              <summary>⑤ SOPs 标准操作程序<span class="tag">第二周加</span><span class="chev">▾</span></summary>
+              <div class="db-body">
+                <p class="small">每个 SOP 是一个 Notion 页面（正文：目的 / 材料 / 步骤（编号 + 检查框）/ 常见失败 / 版本号），再用一个轻量数据库索引它。</p>
+                <div class="tbl-wrap"><table class="tbl">
+                  <thead><tr><th style="width:26%">属性</th><th style="width:18%">类型</th><th>选项 / 说明</th></tr></thead>
+                  <tbody>
+                    <tr><td class="hd">SOP 名</td><td>Title</td><td data-label="说明">写全称，不用缩写（搜索对命名敏感）</td></tr>
+                    <tr><td class="hd">领域</td><td>Select</td><td data-label="说明">Lab / Life / Money</td></tr>
+                    <tr><td class="hd">版本</td><td>Text</td><td data-label="说明">如 v2.1</td></tr>
+                    <tr><td class="hd">最后更新</td><td>Date</td><td data-label="说明"></td></tr>
+                    <tr><td class="hd">状态</td><td>Select</td><td data-label="说明">生效中 / 草稿 / 已废弃</td></tr>
+                    <tr><td class="hd">链接</td><td>URL</td><td data-label="说明">指向 SOP 页面本身</td></tr>
+                  </tbody>
+                </table></div>
+                <p class="views-line"><b>版本号规则：</b>正文小改 = 小版本（v2.1→v2.2）；流程改动 = 大版本（v2→v3），大版本必须同时在 GitHub 打一个快照。改 SOP 正文前，先在评论里写「拟改 XX 为 YY，原因」，你确认后再改。</p>
+              </div>
+            </details>
+
+            <details class="db">
+              <summary>⑥ Experiment Logs 实验日志<span class="tag">第二周加</span><span class="chev">▾</span></summary>
+              <div class="db-body">
+                <p class="small">每天一行，模板化。只写摘要数字，原始数据贴链接。</p>
+                <div class="tbl-wrap"><table class="tbl">
+                  <thead><tr><th style="width:26%">属性</th><th style="width:18%">类型</th><th>选项 / 说明</th></tr></thead>
+                  <tbody>
+                    <tr><td class="hd">实验编号</td><td>Title</td><td data-label="说明">如 EXP-2026-1202-01（日期 + 序号，永不重复）</td></tr>
+                    <tr><td class="hd">Project</td><td>Relation</td><td data-label="说明">关联 Projects</td></tr>
+                    <tr><td class="hd">Date</td><td>Date</td><td data-label="说明">实验日期</td></tr>
+                    <tr><td class="hd">实验者</td><td>Select</td><td data-label="说明">我 / AI 辅助</td></tr>
+                    <tr><td class="hd">目的</td><td>Text</td><td data-label="说明">一句话</td></tr>
+                    <tr><td class="hd">方法 SOP</td><td>Relation</td><td data-label="说明">关联 SOPs——用了哪个 SOP 的哪个版本</td></tr>
+                    <tr><td class="hd">结果</td><td>Select</td><td data-label="说明">成功 / 部分成功 / 失败 / 待分析</td></tr>
+                    <tr><td class="hd">关键数据</td><td>Text / Number</td><td data-label="说明">只写摘要数字</td></tr>
+                    <tr><td class="hd">下一步</td><td>Text</td><td data-label="说明"></td></tr>
+                    <tr><td class="hd">原始数据链接</td><td>URL</td><td data-label="说明">GitHub / 云盘链接</td></tr>
+                  </tbody>
+                </table></div>
+                <p class="views-line"><b>视图：</b>Calendar（按 Date）｜ Table（按 Project 筛选，失败标红）｜ Timeline</p>
+              </div>
+            </details>
+
+            <details class="db">
+              <summary>⑦ Memory 长期记忆<span class="tag">第二周加 · 给 AI 的只读上下文</span><span class="chev">▾</span></summary>
+              <div class="db-body">
+                <p class="small">写法：<b>每条记忆一句话、可验证、有日期</b>，不要写散文。AI 读 20 条一句话记忆，比读 3 页散文可靠得多。记忆会过期，每季度复核一次。</p>
+                <div class="tbl-wrap"><table class="tbl">
+                  <thead><tr><th style="width:26%">属性</th><th style="width:18%">类型</th><th>选项 / 说明</th></tr></thead>
+                  <tbody>
+                    <tr><td class="hd">主题</td><td>Title</td><td data-label="说明">如「我的写作风格」「实验室常用试剂清单」「投资原则」</td></tr>
+                    <tr><td class="hd">类型</td><td>Select</td><td data-label="说明">偏好 / 事实 / 原则 / 联系人 / 常用链接</td></tr>
+                    <tr><td class="hd">适用范围</td><td>Multi-select</td><td data-label="说明">全部项目 / Lab / Money / Life</td></tr>
+                    <tr><td class="hd">最后验证</td><td>Date</td><td data-label="说明">上次人工核对日期</td></tr>
+                    <tr><td class="hd">权威来源</td><td>URL</td><td data-label="说明">GitHub 对应文件链接（权威版在 GitHub）</td></tr>
+                  </tbody>
+                </table></div>
+              </div>
+            </details>
+
+            <h3>关联关系图（Relations）</h3>
+            <div class="codebox">
+              <pre class="wrap-pre">Projects ──&lt; Tasks ──&lt; Handoffs
+   │           │
+   │           └── Experiment Logs（经由 Project）
+   └── Decisions
+SOPs ──&lt; Experiment Logs（方法 SOP）
+Memory ──（不关联任何库，独立供 AI 检索）</pre>
+            </div>
+            <p class="small"><b>Rollup / Formula 只做两个</b>：Projects 的 % Done 和 Last task due。其余汇总让 AI 在需要时现算，不要为了「好看」堆 10 个 rollup——每个 rollup 都是大数据库变慢的原因（见第 07 节）。</p>
+
+            <h3>模板：每个库建 1 个，不要多</h3>
+            <ul class="tight">
+              <li><b>Task 模板「新任务」</b>：正文预填「目标： / 验收标准： / 已知信息： / 不要做：」——「不要做」比「要做」更能防 AI 跑偏。</li>
+              <li><b>Handoff 模板「AI 交接」</b>：直接用第 06 节的模板全文。</li>
+              <li><b>Experiment Log 模板「一次实验」</b>：预填目的 / 方法 / 结果 / 原始数据链接 / 下一步 5 个标题。</li>
+              <li><b>SOP 模板</b>：目的 / 材料 / 步骤 / 失败排查 / 版本历史。</li>
+            </ul>
+
+            <h3>首页仪表盘 Home：每天只打开这一个页面</h3>
+            <div class="codebox">
+              <pre class="wrap-pre">Home
+├── 今日（Tasks 链接视图：Assignee=我，Due=今天，Status≠完成）
+├── AI 正在做的事（Tasks 链接视图：Assignee=任一 AI，Status=进行中）
+├── 待接手的交接（Handoffs 链接视图：Status=待接手）
+├── 本周项目时间线（Projects Timeline 视图）
+├── 待复核（Handoffs：Status=待复核；Decisions：Status=待复核）
+└── 快速链接：GitHub 仓库 / SOPs / Money 仪表盘</pre>
+            </div>
+
+            <h3>可直接照抄的 Starter 布局</h3>
+            <div class="codebox has-label">
+              <p class="cb-label">STARTER LAYOUT（文本版）</p>
+              <button class="copy-btn" type="button" data-copy="starter-layout">复制</button>
+              <pre id="starter-layout" class="wrap-pre">我的工作区
+├─ Home（仪表盘）
+├─ AI Hub
+│  ├─ Handoffs（数据库）
+│  ├─ Tasks（数据库）
+│  ├─ Projects（数据库）
+│  ├─ Memory（数据库）
+│  └─ Decisions（数据库）
+├─ Lab
+│  ├─ SOPs（数据库 + 页面库）
+│  ├─ Experiment Logs（数据库）
+│  └─ Lab Projects（Projects 的筛选视图）
+├─ Money
+│  ├─ 投资系统（数据库：账户/持仓/月度复盘）
+│  └─ 决策记录（Decisions 的筛选视图）
+├─ Knowledge
+│  └─ 知识库（页面树：主题 → 笔记）
+└─ Life
+   ├─ 生活规划（页面 + Tasks 筛选视图）
+   └─ 每周复盘（模板页）
+GitHub（平行，不在 Notion 里）
+├─ README.md（总入口：Notion 链接 + 分工表）
+├─ handoffs/（每周快照，Markdown）
+├─ memory/ persona/ references/ routines/ projects/ skills/（现有结构保留，作为权威版）
+└─ sop-archive/ decisions-archive/（Notion 定稿快照）</pre>
+            </div>
+          </section>
+
+          <!-- ============ 04 AI 功能与定价 ============ -->
+          <section id="ai">
+            <div class="sec-head"><span class="num">04</span><h2>Notion 的 AI 协作能力与定价（2025–2026）</h2><span class="sub">先分清：原生 AI 要 Business<br />外部 AI 走 MCP 不用</span></div>
+
+            <div class="callout blue">
+              <p class="ct">最省钱的关键发现</p>
+              <p>如果你主要用<b>外部 AI</b>（Claude / Cursor / Grok / ChatGPT），<b>不一定需要付费 Notion</b>：官方 MCP 托管服务适用于所有计划，Free 也能让外部 AI 读写 Notion。Business 的 $20/人/月买的是 <b>Notion 自带的</b> Agent、Custom Agents、AI 会议纪要和企业搜索。单用户建议先从 Free / Plus + MCP 试起，确认真的每天用原生 Agent 再升级。</p>
+            </div>
+
+            <h3>关键时间线（避免看旧文章做决策）</h3>
+            <ul class="timeline">
+              <li><span class="d">2025-05-13</span><span>Notion 2.51：企业搜索（Enterprise Search）上线。</span></li>
+              <li><span class="d">2025-08-13</span><span>定价调整：独立 $10/人/月 的 Notion AI 附加包停止向新用户销售，改为 Business 捆绑；Business 从 $15 涨到 $20。旧资料里的 $18 / $10 附加包均为过期价格。</span></li>
+              <li><span class="d">2025-09-18</span><span><b>Notion 3.0：Notion Agent 上线</b>——可连续多步工作 20 分钟以上，跨数百页建库、改库、起草；Custom Agents 预告。</span></li>
+              <li><span class="d">2026-02-24</span><span>Notion 3.3：<b>Custom Agents 正式上线</b>（Business / Enterprise）；2026-05-04 起开始消耗 Notion credits。</span></li>
+              <li><span class="d">2026-05-13</span><span>Notion 3.5：开发者平台——Workers（托管代码运行）、External Agents API（Alpha，合作方 Claude / Codex / Decagon）、CLI。</span></li>
+              <li><span class="d">2026-07-01</span><span><b>Notion 3.6：External Agents</b>——Claude 与 Cursor 成为首批可指派的外部 Agent；会议纪要加说话人标签；Agent 可读写 PPTX / XLSX / DOCX。</span></li>
+              <li><span class="d">2026-09-15</span><span>Notion 3.7：Agent Skills（团队共享技能库）、子代理（sub-agents）、Agent SDK 公开测试。</span></li>
+              <li><span class="d">2026-10-19</span><span>Agent 底层重构：单任务可工作 24 小时、「Review for me」复核模式、credit 体系重建。</span></li>
+            </ul>
+
+            <h3>六个功能逐个讲</h3>
+
+            <div class="feat">
+              <div class="f-head"><h3>Notion Agent（个人 Agent，对话式）</h3><span class="badge biz">Business / Enterprise 完整版</span><span class="badge free">Free / Plus 仅有限试用</span></div>
+              <p>工作区右下角的对话助手，有你工作区的读写权限：建项目 + 拆任务 + 指派；把散在各处的资料汇总成一页；批量更新几百个数据库行；按 Memory 页起草；读 CSV 找规律；连接 Gmail / Calendar 后可发邮件、管日历。</p>
+              <p class="limit"><b>额度：</b>每 Business 席位每月含 1,500 Standard credits（Notion 自动选模型）+ 500 Select credits（自选模型），按月清零。Free / Plus 的试用是「有限次数的免费 AI 回应」，官方不公布具体次数，用完即提示升级。<b>不能做：</b>创建自动化、数据库按钮、高级公式属性；改权限；回答嵌入视频内容；移动端不能管理日历事件（截至 2026 年 8 月官方文档口径）。</p>
+            </div>
+
+            <div class="feat">
+              <div class="f-head"><h3>Custom Agents（自定义 Agent，自动化）</h3><span class="badge biz">Business / Enterprise 才能建</span><span class="badge beta">按 credits 计费</span></div>
+              <p>与 Notion Agent 的本质区别：Agent 是「你问一句，它做一次」；Custom Agents 是「你配置一次，它在后台自动跑」，你在不在线都行。只能在桌面 / 网页端创建；只访问你明确授权的页面、数据库和应用，有活动日志。</p>
+              <p><b>触发器四类：</b>① 定时（每天 / 每周 / 每月 / 每年，可指定时区，如「每周一 9:00」）；② Notion 事件（数据库新增页面、属性更新、页面移出、评论新增、AI 会议纪要完成，可按属性值 / 视图过滤）；③ Slack 事件（新消息、emoji 反应、@提及该 Agent，需 Slack 管理员先接通）；④ Notion Calendar / Mail 事件（日历事件新建 / 更新 / 取消、收到邮件）。</p>
+              <p><b>适合你的三个例子：</b>每周一 9:00 汇总 Tasks + Experiment Logs，生成「上周进展 + 本周待办」发到 Handoffs 库；新 Handoff 处于「待接手」时自动检查必填字段，缺失就在评论里 @你；实验日志结果=失败时，自动在对应 Project 下新建一个复盘任务。</p>
+              <p class="limit"><b>计费：</b>$10 / 1,000 credits，按月清零、无结转（2026-05-04 前免费，2026 年 4 月曾降价 35–50%）。模型可选 Auto（推荐）/ Claude / GPT / Gemini / Grok 等，部分模型需管理员手动开启。<b>省钱做法：</b>先用「每周」而不是「每天」；Slack 触发器一定要加关键词过滤，否则每条消息都触发一次 = 烧 credits。</p>
+            </div>
+
+            <div class="feat">
+              <div class="f-head"><h3>AI Meeting Notes（AI 会议纪要）</h3><span class="badge biz">Business / Enterprise</span></div>
+              <p>桌面端实时转录会议（Zoom / Meet / Teams 等系统音频）、生成摘要、提取行动项、链接到相关项目页；可自定义摘要指令（如「只抓 blocker」）；支持上传已有音频文件转录；3.6 起有说话人标签。</p>
+              <p class="limit"><b>限制：</b>每天每人 10 小时上限；至少约 300 字符（约 1 分钟讲话）才生成摘要；转录 16 种语言，说话人标签仅英语；完整体验需桌面应用 4.7.0+、macOS 13+ / 最新 Windows，浏览器里只录麦克风；不能派 bot 代你参会；无离线支持。单用户 + AI 协作、会议不多时优先级低；有实验组会时可用它把纪要自动写进实验日志 / 决策库。</p>
+            </div>
+
+            <div class="feat">
+              <div class="f-head"><h3>Enterprise Search（企业搜索）+ AI Connectors</h3><span class="badge biz">第三方连接器需 Business / Enterprise</span></div>
+              <p>不再是「返回链接列表」，而是直接给带引用的答案；可搜 Notion 内页、已上传 PDF，以及已连接应用：Slack、Google Drive、<b>GitHub（Issues / PRs / 仓库）</b>、Jira（beta）、Linear、Microsoft Teams、SharePoint、OneDrive、Gmail、Outlook、Google Calendar、Salesforce（beta）、Asana、Box。除个人 Gmail 连接器免费外，其余第三方连接器需 Business / Enterprise。</p>
+              <p class="limit"><b>注意：</b>设置在 Settings → Notion AI → + 连接，需工作区所有者 + 对方应用管理员权限；首次索引最长 36 小时，新内容最长 3 小时后才可搜到；结果只显示你有权限看的内容。它只是搜索，<b>不会自动把 GitHub 内容同步成 Notion 页面</b>——同步仍需第 05 节的 API / n8n。</p>
+            </div>
+
+            <div class="feat">
+              <div class="f-head"><h3>Research Mode（研究模式）</h3><span class="badge biz">Business 可用但有限制</span><span class="badge beta">无限制仅 Enterprise</span></div>
+              <p>给一个主题，它多步读取 Notion + 已连接应用 + 公开网页，产出带引用来源的结构化报告（类似 deep research）。Free / Plus 为有限试用；官方未公布 Business 上的具体次数 / 额度。如果你已有 ChatGPT / Claude / Grok 的 deep research，不必为此升级 Enterprise。</p>
+            </div>
+
+            <div class="feat">
+              <div class="f-head"><h3>External Agents（外部 Agent：Claude、Cursor）</h3><span class="badge beta">2026-07-01 上线 · 较新，仍在变化</span></div>
+              <p>在 Notion 里直接 @提及、从共享看板指派任务给 Claude 和 Cursor，并排观看执行过程。分工：Claude 偏数据分析、写文档、做表格 / 幻灯片、审 PRD、读代码库改 spec；Cursor 偏工程——修 bug、做功能、代码评审、从 Notion 任务开 PR（每个会话会创建一个与你的环境、权限、连接绑定的 Cursor Cloud Agent）。</p>
+              <p class="limit">与 MCP 的区别：MCP 是「你在 Claude / Cursor 里读写 Notion」；External Agents 是「你在 Notion 里指挥 Claude / Cursor」。<b>计划门槛官方发布页未标明</b>；第三方 2026 年 11 月核查称 Claude Agent 在 Notion 内为 Beta、Business / Enterprise 可用、按 Notion credits 计费、Enterprise 默认关闭——上线前请在自己的工作区实际验证（见第 09 节）。<b>Muse 与 Grok 截至 2026-12-02 不在官方 External Agents 名单里</b>，它们进 Notion 只能走第 05 节的 MCP / API 路线。</p>
+            </div>
+
+            <h3>定价总表（USD，2026-12-02 核对）</h3>
+            <div class="tbl-wrap">
+              <table class="tbl">
+                <thead><tr><th>计划</th><th>年付 /人/月</th><th>月付 /人/月</th><th>Notion AI</th><th>关键上限</th></tr></thead>
+                <tbody>
+                  <tr><td class="hd">Free</td><td data-label="年付">$0</td><td data-label="月付">$0</td><td data-label="AI">有限试用</td><td data-label="关键上限">单人无限 blocks；文件 ≤5 MB；页面历史 7 天；访客 10 人</td></tr>
+                  <tr><td class="hd">Plus</td><td data-label="年付">$10</td><td data-label="月付">$12</td><td data-label="AI">有限试用</td><td data-label="关键上限">文件 ≤5 GB；历史 30 天；无限 blocks</td></tr>
+                  <tr><td class="hd">Business</td><td data-label="年付"><b>$20</b></td><td data-label="月付">$24</td><td data-label="AI"><b>完整版</b>：Agent + 会议纪要 + 企业搜索 + Custom Agents</td><td data-label="关键上限">文件 ≤5 GB；历史 90 天；每席位 1,500 Standard + 500 Select credits/月；私有 Teamspaces；SAML SSO；精细数据库权限</td></tr>
+                  <tr><td class="hd">Enterprise</td><td data-label="年付">定制价</td><td data-label="月付">定制价</td><td data-label="AI">Business 全部 + LLM 零数据留存</td><td data-label="关键上限">历史定制；SCIM、审计日志、DLP / SIEM</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="small">附加：Custom Agents / Workers 用 Notion credits，<b>$10 / 1,000 credits/月</b>，按月清零、不结转，可由管理员为工作区购买共享池。单用户算账：只用外部 AI + MCP → Free $0，或 Plus $120/年（为 30 天历史 + 5 GB 文件买单）；要原生 Agent 全家桶 → Business $240/年；再加 Custom Agents 每周跑，先预留 $10–30/月 credits 预算，跑一个月看实际消耗再定。</p>
+            <div class="callout amber">
+              <p class="ct">价格口径提醒</p>
+              <p>上表美元金额来自 2026-11-13 与 2026-12-01 两次独立核对官方定价页的来源，两者一致；2026-12-02 当天抓取官方定价页时，金额未在页面文本层渲染（credits、文件、历史等字段已 live 核验）。<b>下单前务必在 notion.com/pricing 切换年付 / 月付开关复核一次。</b></p>
+            </div>
+
+            <div class="picker" id="picker">
+              <h3>选计划：回答三个问题</h3>
+              <div class="q">
+                <p class="q-t">1. 你主要想让哪种 AI 干活？</p>
+                <div class="opts" role="group" aria-label="问题一">
+                  <button type="button" class="opt" data-q="style" data-v="external" aria-pressed="true">外部 AI（Claude / Cursor / Grok 等）通过 MCP 读写 Notion</button>
+                  <button type="button" class="opt" data-q="style" data-v="native" aria-pressed="false">Notion 自带的 Agent 直接在工作区里干活</button>
+                </div>
+              </div>
+              <div class="q">
+                <p class="q-t">2. 需要 AI 会议纪要，或跨 Slack / Drive / GitHub 的企业搜索吗？</p>
+                <div class="opts" role="group" aria-label="问题二">
+                  <button type="button" class="opt" data-q="search" data-v="no" aria-pressed="true">不需要</button>
+                  <button type="button" class="opt" data-q="search" data-v="yes" aria-pressed="false">需要</button>
+                </div>
+              </div>
+              <div class="q">
+                <p class="q-t">3. 需要 Custom Agents 定时 / 触发后在后台自动跑吗？</p>
+                <div class="opts" role="group" aria-label="问题三">
+                  <button type="button" class="opt" data-q="agents" data-v="no" aria-pressed="true">不需要，我手动发起就行</button>
+                  <button type="button" class="opt" data-q="agents" data-v="yes" aria-pressed="false">需要（如每周一自动生成周报）</button>
+                </div>
+              </div>
+              <div class="picker-result" aria-live="polite">
+                <p class="pr-plan" id="pr-plan">建议：Free 起步（$0）</p>
+                <p id="pr-desc">外部 AI 通过官方 MCP 读写 Notion 对所有计划开放，先免费跑通第一周的交接流程；想要 30 天页面历史和 5 GB 文件再升 Plus（$10/人/月，年付）。</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- ============ 05 接入 ============ -->
+          <section id="connect">
+            <div class="sec-head"><span class="num">05</span><h2>外部 AI 如何真正读写 Notion</h2><span class="sub">首选官方 MCP，一个地址接全部</span></div>
+
+            <div class="tbl-wrap">
+              <table class="tbl">
+                <thead><tr><th style="width:20%">路线</th><th style="width:24%">适合谁</th><th style="width:14%">成本</th><th>要点</th></tr></thead>
+                <tbody>
+                  <tr><td class="hd">① 官方托管 MCP</td><td data-label="适合">Claude、Cursor、ChatGPT、Gemini 等支持 MCP 的客户端</td><td data-label="成本">无单独收费，所有计划可用</td><td data-label="要点">官方维护、OAuth 登录、不用自己搭服务器；AI 可搜索、读页、建页、改数据库、评论、传文件。首选。</td></tr>
+                  <tr><td class="hd">② 官方 REST API</td><td data-label="适合">会写脚本、要做定时同步 / 备份 / 校验</td><td data-label="成本">免费</td><td data-label="要点">最可控，可进定时任务精确控制字段；要自己管 token、分页、限速。</td></tr>
+                  <tr><td class="hd">③ Zapier / Make / n8n</td><td data-label="适合">不想写代码、要连 GitHub / Slack / 邮箱</td><td data-label="成本">各自订阅（n8n 可自托管免费）</td><td data-label="要点">只做单向「追加」和「通知」；双向同步是公认难点，别用它做 Notion↔GitHub 双向覆盖。</td></tr>
+                  <tr><td class="hd">④ 导入导出 + 粘贴</td><td data-label="适合">暂无原生连接的 AI（如 Muse）</td><td data-label="成本">$0</td><td data-label="要点">零配置、最可靠的兜底；最慢、易过期，只适合低频重要的交接。</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3>路线 ①：Notion MCP（复制即用）</h3>
+            <p>官方定义（开发者文档，2026-11-03 更新）：「Notion MCP lets your AI assistant search your workspace, create and edit pages, and manage databases.」服务器地址只有一个，记死它：</p>
+            <div class="codebox has-label">
+              <p class="cb-label">NOTION MCP 服务器（STREAMABLE HTTP，推荐）</p>
+              <button class="copy-btn" type="button" data-copy="mcp-url">复制</button>
+              <pre id="mcp-url">https://mcp.notion.com/mcp</pre>
+            </div>
+            <p class="small">旧版 SSE 地址 <span class="mono">https://mcp.notion.com/sse</span> 将于 <b>2027-02-23 退役</b>，不要再用它起新配置。</p>
+
+            <div class="tabs" id="mcp-tabs">
+              <div class="tab-bar" role="tablist" aria-label="各客户端接入方法">
+                <button type="button" role="tab" aria-selected="true" data-tab="claude-code">Claude Code</button>
+                <button type="button" role="tab" aria-selected="false" data-tab="claude-app">Claude 网页 / 桌面</button>
+                <button type="button" role="tab" aria-selected="false" data-tab="cursor">Cursor</button>
+                <button type="button" role="tab" aria-selected="false" data-tab="chatgpt">ChatGPT</button>
+                <button type="button" role="tab" aria-selected="false" data-tab="grok">Grok</button>
+                <button type="button" role="tab" aria-selected="false" data-tab="muse">Muse</button>
+              </div>
+              <div class="tab-panel" data-panel="claude-code">
+                <p>终端里执行，然后在 Claude Code 里运行 <span class="mono">/mcp</span> 完成 OAuth 登录：</p>
+                <div class="codebox"><button class="copy-btn" type="button" data-copy="cc-cmd">复制</button><pre id="cc-cmd">claude mcp add --transport http notion https://mcp.notion.com/mcp</pre></div>
+                <p>另有官方插件（含 MCP + Skills + 斜杠命令）：</p>
+                <div class="codebox"><button class="copy-btn" type="button" data-copy="cc-plugin">复制</button><pre id="cc-plugin">claude plugin marketplace add makenotion/claude-code-notion-plugin
+claude plugin install notion-workspace-plugin@notion-plugin-marketplace</pre></div>
+              </div>
+              <div class="tab-panel" data-panel="claude-app" hidden>
+                <p><span class="mono">Customize → Connectors → 搜索 Notion → Connect</span>，登录 Notion 授权；聊天时点 <span class="mono">+ → Connectors</span> 打开 Notion。Claude 目录中该连接器标注「Anthropic verified，由 Notion 制作」，2025 年 11 月上架。</p>
+              </div>
+              <div class="tab-panel" data-panel="cursor" hidden>
+                <p>项目级 <span class="mono">.cursor/mcp.json</span> 或全局 <span class="mono">~/.cursor/mcp.json</span> 加入下面配置，编辑器提示时完成登录（具体字段以 Cursor 当前版本 UI 为准，核心就是这一个 URL + OAuth）：</p>
+                <div class="codebox"><button class="copy-btn" type="button" data-copy="cursor-json">复制</button><pre id="cursor-json">{ "mcpServers": { "notion": { "url": "https://mcp.notion.com/mcp" } } }</pre></div>
+                <p>VS Code / Codex 同理：在 <span class="mono">mcp.json</span> / <span class="mono">~/.codex/config.toml</span> 中加入同一 URL。</p>
+              </div>
+              <div class="tab-panel" data-panel="chatgpt" hidden>
+                <p><span class="mono">Settings → Plugins → 搜索 Notion → Connect</span>，登录 Notion 授权即可。</p>
+              </div>
+              <div class="tab-panel" data-panel="grok" hidden>
+                <p>两种情况：① <b>grok.com 网页版有原生连接器</b>——2026 年 5 月 6 日上线，目录中有 Notion，在 grok.com/connectors 添加并 OAuth 登录即可；② Grok 终端版（Grok Bot / Grok Build）本身可读 <span class="mono">.mcp.json</span> / 支持 MCP，需经第三方网关（如 Composio）托管 Notion MCP，或直接用 xAI SDK 的 Remote MCP 指向同一个 MCP 地址。<b>结论：网页版用原生目录入口，终端版走 MCP 通用路线，不要为 Grok 单独搭一套。</b></p>
+              </div>
+              <div class="tab-panel" data-panel="muse" hidden>
+                <p><b>本次研究未找到 Muse 的 Notion 原生连接器 / 官方 MCP 客户端入口。</b>务实做法三选一：① 如果 Muse 客户端支持自定义 MCP 服务器，把上面的地址填进去；② 走路线 ② API 脚本——给 Muse 一个脚本 + token，它生成 Markdown，再由脚本写入 Notion；③ 最低成本：Muse 在对话里按第 06 节模板输出交接单全文，你粘贴进 Handoffs 库（10 秒）。不要为 Muse 造一个「假原生集成」。</p>
+              </div>
+            </div>
+
+            <div class="callout red">
+              <p class="ct">MCP 权限与安全（接之前先想清楚）</p>
+              <p style="margin-bottom:8px">MCP 的权限 = <b>你本人的 Notion 权限</b>：你能看到什么，AI 就能看到什么；访客（guest）不能连接 MCP。官方警告：MCP 工具会按你的完整权限行动，<b>不要把包含敏感内容的页面授权给任何 AI 连接</b>。</p>
+              <p style="margin:0">其他要点：首次连接要人工点一次 OAuth（Business / Enterprise 的工作区所有者可在开发者门户创建 MCP token，实现无浏览器登录的自动化调用）；速率约 180 请求/分钟/人，搜索 30/分钟；旧的开源包 <span class="mono">@notionhq/notion-mcp-server</span> 官方已不再积极维护，不要用它起新项目，用托管版。</p>
+            </div>
+
+            <h3>路线 ②：REST API（给自动化与备份用）</h3>
+            <ul class="tight">
+              <li><b>地址</b>：<span class="mono">https://api.notion.com/v1/</span>，请求头 <span class="mono">Authorization: Bearer &lt;token&gt;</span> + <span class="mono">Notion-Version: 2025-09-03</span>（最新版为 2026-03-11，有破坏性改名，新项目建议直接用新版并固定版本号）。限速约 3 请求/秒/集成。</li>
+              <li><b>建 token</b>：<span class="mono">notion.so/my-integrations</span>（现跳转开发者门户）→ 新建 internal connection → 复制 <span class="mono">ntn_…</span> token。</li>
+              <li><b>最常见的坑</b>：建完 token 还必须在 Notion 里把目标页面 / 数据库通过「… → Connect to → 你的 connection」分享给它，否则一律 404。</li>
+              <li><b>常用端点</b>：搜页面/库 <span class="mono">POST /v1/search</span>；读页面内容 <span class="mono">GET /v1/blocks/{page_id}/children</span>，读 Markdown 用 <span class="mono">GET /v1/pages/{page_id}/markdown</span>；新建页面 <span class="mono">POST /v1/pages</span>（children 最多 100 个 block）；查数据库 <span class="mono">POST /v1/data_sources/{data_source_id}/query</span>（2025-09-03 起数据库是「容器」，查询走 data_source_id）；新建数据库 <span class="mono">POST /v1/databases</span>。</li>
+              <li><b>限制</b>：单次请求最多 100 个 block、单个富文本 2,000 字符；单次数据源查询最多 10,000 行，超了按 created_time 分窗查；写操作分批、失败重试（429 看 Retry-After）。另有官方 CLI <span class="mono">ntn</span>（2026 年新增）可一行传文件、直接调 API。</li>
+            </ul>
+
+            <h3>路线 ③：Zapier / Make / n8n（只做单向）</h3>
+            <p>n8n 有现成的 GitHub + Notion 集成与模板，适合：<b>GitHub 有新 PR / Issue → 在 Notion Tasks 里新建一行</b>；<b>Notion 实验日志结果=失败 → 发消息提醒你</b>。Zapier / Make 适合「一个触发、一个动作」的单向流（如表单 → Notion 行）。<b>不要用它们做 Notion↔GitHub 双向 Markdown 同步</b>：Zapier 社区官方答复承认原生做不到，文件类型与 PR 改动文件列表都有缺口，双向冲突规则必须自己写。任何会自动改写 Notion 正文的自动化，上线前先在测试库跑一周。</p>
+
+            <h3>防冲突三条规则（写进每个 AI 的开场指令）</h3>
+            <ul class="rules">
+              <li><b>一次只有一个 AI 拥有某任务</b>：Tasks.Assignee 只能填一个 AI；交接完成前，上一位 AI 不再写该任务。</li>
+              <li><b>只追加、不覆盖</b>：Handoff、Experiment Log 只新建页；SOP 正文改动先在评论里提案，你确认后再改。</li>
+              <li><b>人工是唯一的「关闭者」</b>：Handoff 的 Status 只有你能改为「已关闭」；AI 只能改到「待复核」。</li>
+            </ul>
+          </section>
+
+          <!-- ============ 06 工作流 ============ -->
+          <section id="workflow">
+            <div class="sec-head"><span class="num">06</span><h2>每日工作流 + 交接模板</h2><span class="sub">30 分钟管理，其余时间做事</span></div>
+
+            <h3>事前配置（一次，10 分钟）</h3>
+            <p>在 Claude / Cursor / ChatGPT / Grok 里接好 Notion MCP 并授权 <span class="mono">AI Hub + 对应项目 Teamspace</span>；在 Handoffs 库建好下面的模板页；然后把这句话固定写进每个 AI 的开场白（persona / system prompt）：</p>
+            <blockquote class="instr">
+              <p>「开始工作前，先用 Notion MCP 读 Handoffs 库里本任务最新一页和 Decisions 库；结束时，在 Handoffs 库新建一页（用模板），不要改写上一页；把代码改动只提交到 GitHub，Notion 里只贴链接。」</p>
+            </blockquote>
+
+            <h3>一天的循环（以实验室项目为例）</h3>
+            <ol class="loop">
+              <li><span class="when">早上 9:00</span><div><b>看首页，5 分钟</b><p>打开 Home →「今日」：今天有哪 3 件事？只留 3 件，其余移走。看「AI 正在做的事」：昨天交给 Claude 的任务到哪了，Status 还是「进行中」就别催，先看它的最新 Handoff。看「待接手的交接」：有 AI 写好等你的，花 2 分钟按下方清单复核。</p></div></li>
+              <li><span class="when">开工</span><div><b>给 AI-A 下指令（例：Claude）</b><p>「读 Handoffs 库里『[Lab] WB优化 — 我 → Claude』最新一页，再读 SOP『WB-封闭-v2.1』和 Decisions 里关于封闭液的那条。今天的任务是 Tasks 里的『跑第 3 批 WB』：按 SOP 跑，原始数据存 GitHub LFS，链接贴回 Experiment Log。做完在 Handoffs 新建一页交给 Cursor，Next step 只写一件事。」</p></div></li>
+              <li><span class="when">AI 工作时</span><div><b>你不用盯着</b><p>Claude 通过 MCP 读 Notion、写实验日志、把 Task 状态更新为「待复核」；代码 / 分析脚本改动直接 commit 到 GitHub，Notion 里只贴链接。</p></div></li>
+              <li><span class="when">交接</span><div><b>AI-A 写交接单，交给 AI-B（例：Cursor）</b><p>Claude 新建 Handoff 页，Status=待接手，To AI=Cursor，并把 Tasks.Assignee 改为 Cursor。你收到通知后花 2 分钟复核，确认后进入下一步。</p></div></li>
+              <li><span class="when">AI-B 接手</span><div><b>先复述，再动手</b><p>「读 Handoffs 最新一页，复述已完成和未完成，对得上再动手。代码在 GitHub 的 analysis 目录，改完开 PR，PR 链接贴回 Handoff，不要直接改 Notion 里的实验结论。」接手 AI 的复述必须和 GitHub 实际 commit 对得上，对不上先停下来问你——这是防幻觉的关键一步。</p></div></li>
+              <li><span class="when">收尾</span><div><b>晚上 5 分钟</b><p>把今天关闭的 Handoff 改为「已关闭」（只有你能关）；在 Experiment Log 补一句话结果（成功 / 失败 / 下一步）；今天有重要决策就新建一条 Decisions（1 分钟，防明天 AI 再问）。</p></div></li>
+            </ol>
+
+            <h3>每次交接后，你的 2 分钟复核清单</h3>
+            <ul class="checks">
+              <li>新 Handoff 页存在，From / To / Project / Task 四个关联都填了？</li>
+              <li>Next step 只有一件事，且可执行？</li>
+              <li>GitHub 链接能打开，commit 与 Handoff 描述一致？</li>
+              <li>没有出现「我以为你已经做了 X」的表述？（出现 = 幻觉信号）</li>
+              <li>旧 Handoff 页原文未被改动？（看页面历史确认）</li>
+            </ul>
+
+            <h3>交接模板（直接复制到 Handoffs 库的模板页）</h3>
+            <div class="codebox has-label">
+              <p class="cb-label">HANDOFF TEMPLATE · MARKDOWN</p>
+              <button class="copy-btn" type="button" data-copy="handoff-tpl">复制模板</button>
+              <pre id="handoff-tpl" class="wrap-pre"># [项目] 任务名 — 从 A → B
+
+&gt; Status：待接手 ｜ From：Claude ｜ To：Cursor ｜ 日期：2026-12-02
+&gt; 关联：Project：[链接] ｜ Task：[链接]
+
+## 1. 背景（一句话）
+&lt;!-- 这件事为什么要做，不做会怎样 --&gt;
+
+## 2. 目标（验收标准）
+- [ ] 完成时必须满足什么（可检查）
+- [ ] 完成时必须满足什么
+
+## 3. 已完成（事实，有链接）
+- 做了 X → GitHub：[链接] / Notion：[链接]
+- 做了 Y → 链接
+
+## 4. 决策（已定，不用再讨论）
+- 决定 A：……（原因：……，见 Decisions：[链接]）
+- 决定 B：……
+
+## 5. 未完成 / 已知问题
+- 没做 Z，因为 ……
+- 已知坑：……（别踩）
+
+## 6. 开放问题（需要人或下一个 AI 判断）
+- Q1：……
+- Q2：……
+
+## 7. 下一步（只写一件事）
+&gt; 下一位 AI 请先做：……（做完就停下来写交接，不要顺手多做三件事）
+
+## 8. 文件与链接（只贴链接，不贴文件）
+- 代码：……
+- 数据：……
+- 参考：……
+
+## 9. 不要做
+- 不要改：……
+- 不要删：……
+---
+复核：☐ 已核对 GitHub commit 与上文一致 ｜ 复核人：＿＿ ｜ 日期：＿＿</pre>
+            </div>
+            <ul class="tight">
+              <li>第 3、4 节只写<b>事实</b>，不写推测；不确定就写「未验证」。</li>
+              <li>第 7 节只能有一件事；超过一件就拆成两个 Handoff。</li>
+              <li>第 9 节「不要做」每次至少写一条——这是防止 AI 自由发挥最有效的字段。</li>
+            </ul>
+          </section>
+
+          <!-- ============ 07 风险 ============ -->
+          <section id="risks">
+            <div class="sec-head"><span class="num">07</span><h2>局限、风险与坑</h2><span class="sub">决定成败的部分</span></div>
+            <div class="tbl-wrap">
+              <table class="tbl">
+                <thead><tr><th style="width:20%">风险</th><th style="width:38%">具体表现</th><th>对策</th></tr></thead>
+                <tbody>
+                  <tr><td class="hd">AI 幻觉 / 误写</td><td data-label="表现">AI 把「计划」写成「已完成」，或改写了 SOP 的关键参数</td><td data-label="对策">只追加、不覆盖；Handoff 只有你能关闭；重要数字必须贴原始链接，AI 复述时先对链接</td></tr>
+                  <tr><td class="hd">覆盖而无 diff</td><td data-label="表现">Notion 没有 Git 的逐行 diff；一次误操作可能悄悄改掉一段话，90 天后历史过期无法恢复</td><td data-label="对策">关键页（SOP 定稿、Decisions）每周快照到 GitHub；改 SOP 先在评论里提案</td></tr>
+                  <tr><td class="hd">离线</td><td data-label="表现">离线模式仅桌面 / 移动端、需逐页下载、数据库仅前 50 行、子页面不跟随、按设备分别下载；浏览器无离线</td><td data-label="对策">无网前提前在桌面端把当天的 SOP 与实验页设为「Available offline」；核心记忆另存本地 Markdown</td></tr>
+                  <tr><td class="hd">数据所有权 / 导出</td><td data-label="表现">数据在 Notion 服务器上，无端到端加密；导出时关系打平成静态 CSV、内部链接可能断裂、附件散落；PDF 全工作区导出需 Business / Enterprise</td><td data-label="对策">接受「导出 = 灾难恢复，不是无损迁移」；每周导出 + GitHub 快照就是你的所有权</td></tr>
+                  <tr><td class="hd">隐私</td><td data-label="表现">Notion AI 不用你的数据训练模型（除非主动 opt-in）；但零数据留存仅 Enterprise，其余计划数据保留 30 天；MCP 的 AI 能看到授权范围内所有内容</td><td data-label="对策">敏感库（真实财务数字、健康、日记）不授权给任何 AI 连接；给 AI 的指令里明确哪些内容不要写入 Notion</td></tr>
+                  <tr><td class="hd">成本失控</td><td data-label="表现">Custom Agents 按 credits 计费，触发器越勤、模型越强越贵；Business 按席位收费，拉一个人进工作区就多 $20/月</td><td data-label="对策">先每周跑、后每天跑；Slack 触发器加关键词过滤；每月看一次 credits 仪表盘（Settings → Credits）</td></tr>
+                  <tr><td class="hd">权限粒度</td><td data-label="表现">页面级权限好用，但列级 / 字段级权限很弱（3.8 才加入数据库列权限，且主要在高阶计划），没有「只能看、不能改某一列」的精细控制</td><td data-label="对策">敏感字段拆到另一个私有数据库，用 Relation 关联，而不是放在同一张表里</td></tr>
+                  <tr><td class="hd">搜索质量</td><td data-label="表现">企业搜索依赖连接器索引（首次 36 小时、新内容 3 小时延迟）；Notion 内搜索对命名敏感，标题随意就搜不到</td><td data-label="对策">命名规范「[领域] 主题 — 日期」；Decisions / SOP 标题写全称，不用缩写</td></tr>
+                  <tr><td class="hd">大数据库变慢</td><td data-label="表现">无硬性行数上限，但约 10,000 行后性能明显下降；API 单次查询上限也是 10,000 行；rollup / 公式 / 关联越多越慢</td><td data-label="对策">单库控制在几千行内；已完成任务定期移到归档库；每视图只显示 6–10 个属性；少用复杂 rollup</td></tr>
+                  <tr><td class="hd">故障 / 账号风险</td><td data-label="表现">服务中断、账号被锁都会让你打不开「唯一工作台」</td><td data-label="对策">GitHub 每周快照 + 本地 Markdown 镜像就是 Plan B；不要把「唯一一份」放在 Notion</td></tr>
+                  <tr><td class="hd">功能变化快</td><td data-label="表现">2025–2026 年 Notion 每 1–2 个月发一个大版本，定价与 credit 规则也在变</td><td data-label="对策">每季度花 15 分钟复核一次定价页与帮助文档；不要基于某篇旧文章做长期决策</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="callout red">
+              <p class="verdict-line">什么时候不要搬：判断句——<em>「如果 Notion 明天打不开，这件事会不会停摆？」</em>会，就说明它不属于 Notion，至少要有一份在 GitHub / 本地。代码和需 PR 评审的文本留 GitHub；完全离线、端到端拥有的核心记忆留 Obsidian（本地）；每天在变、需多 AI 随时读写的「进行中」内容才放 Notion。</p>
+            </div>
+          </section>
+
+          <!-- ============ 08 第一周 ============ -->
+          <section id="week">
+            <div class="sec-head"><span class="num">08</span><h2>第一周迁移计划（Day 1–7）</h2><span class="sub">GitHub 现有结构一周内一字不动</span></div>
+            <p>原则：Notion 是平行跑的「新工作台」，GitHub 照常工作。第一周只做一件事——<b>一个项目 + 两个数据库（Tasks + Handoffs）+ 一次真实的跨 AI 交接跑通</b>，能量化才继续扩。</p>
+            <div class="days">
+              <div class="day">
+                <div class="d-head"><span class="d-num">DAY 1</span><h3>搭架子</h3><span class="d-time">约 1 小时</span></div>
+                <ul class="checks">
+                  <li>注册 / 登录 Notion，建 1 个 workspace（先用 Free，不要先付费）</li>
+                  <li>建 Teamspace：AI Hub（open）、Lab（private / 仅自己可见）</li>
+                  <li>建 3 个数据库：Tasks、Handoffs、Projects（按第 03 节字段，先建最少的列）</li>
+                  <li>建 Home 仪表盘，放 3 个链接视图：今日、AI 正在做的事、待接手的交接</li>
+                  <li>在 GitHub README 顶部加一行：「工作台：Notion [链接]｜权威代码与归档仍在 GitHub」</li>
+                </ul>
+              </div>
+              <div class="day">
+                <div class="d-head"><span class="d-num">DAY 2</span><h3>接一个 AI</h3><span class="d-time">约 30 分钟</span></div>
+                <ul class="checks">
+                  <li>选一个最常用的 AI（建议 Claude 或 Cursor）接 Notion MCP，授权仅 AI Hub + Lab</li>
+                  <li>在该 AI 的 persona 里加第 06 节那句开场指令</li>
+                  <li>测试：让它读一个 Task、写一页测试 Handoff，确认能读写、链接正确</li>
+                </ul>
+              </div>
+              <div class="day">
+                <div class="d-head"><span class="d-num">DAY 3</span><h3>迁一个项目</h3><span class="d-time">约 30 分钟</span></div>
+                <ul class="checks">
+                  <li>只迁一个正在进行的项目（建议 Lab 里最小的那个）</li>
+                  <li>把它的任务（≤10 条）手工录入 Tasks；把最近一次 GitHub handoff 复制成一页 Handoff（用模板）</li>
+                  <li>把该项目的 1 篇 SOP 复制到 Notion SOP 库，原文留在 GitHub 不动</li>
+                </ul>
+              </div>
+              <div class="day">
+                <div class="d-head"><span class="d-num">DAY 4</span><h3>跑一次真实交接</h3><span class="d-time">正常工作日</span></div>
+                <ul class="checks">
+                  <li>用该 AI 做一件真实的小任务，做完让它写 Handoff 交给另一个 AI（或交给你复核）</li>
+                  <li>你按复核清单花 2 分钟复核，记录：花了多久？哪里卡住了？</li>
+                </ul>
+              </div>
+              <div class="day">
+                <div class="d-head"><span class="d-num">DAY 5</span><h3>建 Decisions + Memory</h3><span class="d-time">约 30 分钟</span></div>
+                <ul class="checks">
+                  <li>把最近 3 个「反复被问的决定」写进 Decisions 库</li>
+                  <li>把 10 条最常用的记忆写进 Memory 库（一句话一条）</li>
+                  <li>告诉两个 AI：「以后开工先读 Decisions 和 Memory」</li>
+                </ul>
+              </div>
+              <div class="day">
+                <div class="d-head"><span class="d-num">DAY 6</span><h3>打通备份链</h3><span class="d-time">约 30 分钟</span></div>
+                <ul class="checks">
+                  <li>手动导出一次 Notion 工作区（Markdown + CSV），存本地</li>
+                  <li>把本周的 Decisions + Handoffs 转 Markdown，commit 到 GitHub 的 handoffs/（验证备份链是通的）</li>
+                  <li>确认：Notion 里的链接都能在 GitHub 找到对应文件，反之亦然</li>
+                </ul>
+              </div>
+              <div class="day">
+                <div class="d-head"><span class="d-num">DAY 7</span><h3>复盘 + 决定</h3><span class="d-time">约 30 分钟</span></div>
+                <ul class="checks">
+                  <li>回答下方 5 个度量问题，决定下周是「扩到第二个项目」还是「停下来修流程」</li>
+                  <li>决定继续：再加 Experiment Logs 库；决定不继续：Notion 保持现状，GitHub 不受影响（这就是平行迁移的好处）</li>
+                </ul>
+              </div>
+              <div class="day">
+                <div class="d-head"><span class="d-num">迁移顺序</span><h3>先迁什么、留什么</h3></div>
+                <ul class="checks">
+                  <li><b>第一周迁</b>：正在进行的 1 个项目的 Tasks + Handoffs + 1 篇 SOP——风险最小、反馈最快</li>
+                  <li><b>第二周迁</b>：Decisions、Memory、Experiment Logs——需要第一周的交接经验才知道字段怎么设</li>
+                  <li><b>第三–四周迁</b>：其余项目、知识库、Money 仪表盘（脱敏后）</li>
+                  <li><b>永远留 GitHub</b>：代码、skills 脚本、原始数据、大文件、SOP 定稿快照、每小时备份</li>
+                  <li><b>永远留本地</b>：真实账号、密码、完整流水、健康等敏感原始记录</li>
+                </ul>
+              </div>
+            </div>
+
+            <h3>如何度量「效率提高了」（每周记一次，数字说话）</h3>
+            <div class="tbl-wrap">
+              <table class="tbl">
+                <thead><tr><th style="width:24%">指标</th><th style="width:30%">迁移前（GitHub-only 估算）</th><th style="width:24%">第一周后目标</th><th>怎么测</th></tr></thead>
+                <tbody>
+                  <tr><td class="hd">交接一次耗时</td><td data-label="迁移前">复制文件 + commit + push + 对方 pull + 读 ≈ 15–30 分钟</td><td data-label="目标">打开 Handoff 页即读 ≈ 2–5 分钟</td><td data-label="测法">计时 3 次取平均</td></tr>
+                  <tr><td class="hd">找一个决策耗时</td><td data-label="迁移前">grep / 翻文件夹 ≈ 5–10 分钟</td><td data-label="目标">Notion 搜索 / Decisions 库 ≈ &lt;1 分钟</td><td data-label="测法">计时 3 次</td></tr>
+                  <tr><td class="hd">跨 AI 交接失败率</td><td data-label="迁移前">对方读错版本 / 漏读文件</td><td data-label="目标">Handoff 字段缺失 / 链接打不开的次数</td><td data-label="测法">每周数一次</td></tr>
+                  <tr><td class="hd">SOP 更新频率</td><td data-label="迁移前">改一次要走 Git 流程，常拖延</td><td data-label="目标">每周更新次数</td><td data-label="测法">数 commit / 页面历史</td></tr>
+                  <tr><td class="hd">每天「找东西 + 传上下文」时间</td><td data-label="迁移前">估算（如 30 分钟）</td><td data-label="目标">&lt;10 分钟</td><td data-label="测法">每天睡前记 1 个数</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="callout red">
+              <p class="ct">继续 / 停止线</p>
+              <p style="margin:0">如果 2 周后交接耗时没降 50% 以上，或每周多花 &gt;1 小时维护 Notion，<b>停下来修流程，不要扩库</b>。</p>
+            </div>
+          </section>
+
+          <!-- ============ 09 待确认 ============ -->
+          <section id="open">
+            <div class="sec-head"><span class="num">09</span><h2>未能核实 / 待确认</h2><span class="sub">以下事项不要当成定论</span></div>
+            <ol class="tight">
+              <li><b>官方定价页的美元金额</b>：2026-12-02 抓取官方定价页时金额未在文本层渲染；本页金额采用 2026-11-13 与 2026-12-01 两次独立核对官方页的来源，两者一致，但下单前务必在官网切换年付 / 月付开关复核。</li>
+              <li><b>AI Meeting Notes 改按 credits 计费（2026-12-01）</b>：仅一家第三方报道「约 10 Standard credits / 1 小时会议」，未在官方定价页 / 帮助页核实到，结算前请在官方定价页复核。</li>
+              <li><b>External Agents 的计划门槛与计费</b>：官方 3.6 发布页未标明计划；第三方称 Claude Agent 为 Beta、Business / Enterprise、按 credits 计费、Enterprise 默认关闭。需在实际工作区验证。</li>
+              <li><b>Muse 的 Notion 接入</b>：未找到 Muse 的原生 Notion 连接器或官方 MCP 客户端入口，本页按「通用 MCP / API / 复制粘贴」处理；如 Muse 后续上线原生连接器，以其官方文档为准。</li>
+              <li><b>Custom Agents credits 的 $13 / 1,000 年度池价</b>：个别来源提到与 $10 / 1,000 月付价并存，官方口径以 $10 / 1,000 为主，年度池价需在结算页确认。</li>
+              <li><b>Research Mode 在 Business 上的具体限制</b>：多家评测称「Business 有限、Enterprise 无限制」，但官方未公布具体次数 / 额度，无法给出数字。</li>
+            </ol>
+          </section>
+
+          <!-- ============ 10 来源 ============ -->
+          <section id="sources">
+            <div class="sec-head"><span class="num">10</span><h2>来源</h2><span class="sub">官方页为 2026-12-02 当天打开核验</span></div>
+            <h3>官方来源（live 核验）</h3>
+            <ul class="tight sources">
+              <li>Notion 官方定价页 <span class="src-note">已核验</span><br /><a href="https://www.notion.com/pricing" target="_blank" rel="noopener">https://www.notion.com/pricing</a> —— credits（1,500 Standard + 500 Select /席位/月）、文件上传（Free 5 MB / 付费 5 GB）、页面历史（7 / 30 / 90 天）、私有 Teamspaces、零数据留存仅 Enterprise（美元金额未在该页文本层渲染，见第 09 节）。</li>
+              <li>Notion 官方帮助：Custom Agents <span class="src-note">已核验</span><br /><a href="https://www.notion.com/help/custom-agents" target="_blank" rel="noopener">https://www.notion.com/help/custom-agents</a> —— 触发器、权限、模型、Business / Enterprise 门槛。</li>
+              <li>Notion 官方开发者文档：MCP <span class="src-note">已核验</span><br /><a href="https://developers.notion.com/guides/mcp/overview" target="_blank" rel="noopener">https://developers.notion.com/guides/mcp/overview</a> —— MCP 能力定义与客户端（Claude / ChatGPT / Gemini），更新于 2026-11-03。</li>
+              <li>Notion 官方 3.6 发布页 <span class="src-note">已核验</span><br /><a href="https://www.notion.com/releases/2026-07-01" target="_blank" rel="noopener">https://www.notion.com/releases/2026-07-01</a> —— External Agents（Claude、Cursor 首批）、说话人标签、模型阵容。</li>
+              <li>Notion 官方企业搜索页 <span class="src-note">已核验</span><br /><a href="https://www.notion.com/product/enterprise-search" target="_blank" rel="noopener">https://www.notion.com/product/enterprise-search</a> —— 连接器列表与跨应用搜索。</li>
+              <li>GitHub 官方文档：大文件限制 <span class="src-note">官方文档</span><br /><a href="https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github" target="_blank" rel="noopener">https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github</a></li>
+              <li>Notion 官方开发者文档：查询大数据源 <span class="src-note">官方文档</span><br /><a href="https://developers.notion.com/guides/data-apis/query-large-data-sources" target="_blank" rel="noopener">https://developers.notion.com/guides/data-apis/query-large-data-sources</a></li>
+            </ul>
+            <h3>交叉核对来源（2026-12-02，多家一致）</h3>
+            <ul class="tight sources">
+              <li>定价交叉核对：<a href="https://www.sentra.app/articles/notion-ai-pricing" target="_blank" rel="noopener">https://www.sentra.app/articles/notion-ai-pricing</a>（2026-11-13 / 12-01 核对官方页）｜ <a href="https://www.cloudzero.com/blog/notion-ai-pricing/" target="_blank" rel="noopener">https://www.cloudzero.com/blog/notion-ai-pricing/</a></li>
+              <li>Custom Agents 与版本时间线：<a href="https://gravity.fast/blog/notion-ai-agent/" target="_blank" rel="noopener">https://gravity.fast/blog/notion-ai-agent/</a> ｜ <a href="https://www.eesel.ai/blog/notion-ai-review" target="_blank" rel="noopener">https://www.eesel.ai/blog/notion-ai-review</a> ｜ <a href="https://matthiasfrank.de/en/notion-custom-agents-full-tutorial-use-cases-pricing-changes/" target="_blank" rel="noopener">https://matthiasfrank.de/en/notion-custom-agents-full-tutorial-use-cases-pricing-changes/</a></li>
+              <li>MCP 接法：<a href="https://dev.to/pluginstackai/how-to-set-up-the-notion-mcp-server-claude-code-cursor-vs-code-codex-54aj" target="_blank" rel="noopener">https://dev.to/pluginstackai/how-to-set-up-the-notion-mcp-server-claude-code-cursor-vs-code-codex-54aj</a>（2026-11-18 对照官方文档）｜ <a href="https://www.stork.ai/en/notion-mcp" target="_blank" rel="noopener">https://www.stork.ai/en/notion-mcp</a></li>
+              <li>连接器详解：<a href="https://kipwise.com/blog/notion-ai-connectors-explained" target="_blank" rel="noopener">https://kipwise.com/blog/notion-ai-connectors-explained</a>（2026-11-18 更新）</li>
+              <li>External Agents 第三方核查：<a href="https://theaiagentindex.com/agents/notion-ai" target="_blank" rel="noopener">https://theaiagentindex.com/agents/notion-ai</a></li>
+              <li>Grok 连接器：<a href="https://felloai.com/grok-connectors/" target="_blank" rel="noopener">https://felloai.com/grok-connectors/</a></li>
+              <li>n8n 的 GitHub + Notion 集成：<a href="https://n8n.io/integrations/github/and/notion/" target="_blank" rel="noopener">https://n8n.io/integrations/github/and/notion/</a>；Zapier 双向同步答复：<a href="https://community.zapier.com/how-do-i-3/how-to-automate-notion-github-documentation-sync-using-zapier-28250" target="_blank" rel="noopener">https://community.zapier.com/how-do-i-3/how-to-automate-notion-github-documentation-sync-using-zapier-28250</a></li>
+              <li>GitHub Wiki 碎片化与搜索弱：<a href="https://pandev-metrics.com/docs/blog/knowledge-management-dev-teams" target="_blank" rel="noopener">https://pandev-metrics.com/docs/blog/knowledge-management-dev-teams</a>；改错别字成本对比：<a href="https://www.rubick.com/engineering-handbook-tools/" target="_blank" rel="noopener">https://www.rubick.com/engineering-handbook-tools/</a></li>
+              <li>Notion 离线模式：<a href="https://notionist.app/notion-offline-guide-can-you-use-it" target="_blank" rel="noopener">https://notionist.app/notion-offline-guide-can-you-use-it</a>（2026-11-23 对照帮助中心）；导出与数据所有权：<a href="https://www.getoyma.com/alternatives/notion" target="_blank" rel="noopener">https://www.getoyma.com/alternatives/notion</a></li>
+            </ul>
+          </section>
+
+          <footer>
+            <p>本页内容基于 2026-12-02 的调研：官方定价页、帮助文档、开发者文档与 3.6 发布页为当天 live 核验，其余价格与额度为 2026 年 11–12 月多家独立来源交叉核对。Notion 在 2025–2026 年每 1–2 个月发布一个大版本，功能、定价与 credit 规则变化很快——建议每季度花 15 分钟复核一次官方定价页与帮助文档，未能核实的事项已在第 09 节单独列明。</p>
+          </footer>
+        </main>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status">已复制到剪贴板</div>
+
+    <script>
+      (function () {
+        // ---- copy buttons ----
+        var toast = document.getElementById('toast');
+        var toastTimer = null;
+        function showToast(msg) {
+          toast.textContent = msg;
+          toast.classList.add('show');
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 1800);
+        }
+        function fallbackCopy(text) {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          var ok = false;
+          try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+          document.body.removeChild(ta);
+          return ok;
+        }
+        document.querySelectorAll('[data-copy]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var target = document.getElementById(btn.getAttribute('data-copy'));
+            if (!target) return;
+            var text = target.textContent;
+            function done() {
+              var old = btn.textContent;
+              btn.textContent = '已复制';
+              btn.classList.add('done');
+              showToast('已复制到剪贴板');
+              setTimeout(function () { btn.textContent = old; btn.classList.remove('done'); }, 1800);
+            }
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(text).then(done, function () {
+                if (fallbackCopy(text)) done(); else showToast('复制失败，请长按选择文本');
+              });
+            } else if (fallbackCopy(text)) { done(); }
+            else { showToast('复制失败，请长按选择文本'); }
+          });
+        });
+
+        // ---- MCP tabs ----
+        var tabBtns = document.querySelectorAll('#mcp-tabs [role="tab"]');
+        var panels = document.querySelectorAll('#mcp-tabs .tab-panel');
+        tabBtns.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            tabBtns.forEach(function (b) { b.setAttribute('aria-selected', b === btn ? 'true' : 'false'); });
+            panels.forEach(function (p) { p.hidden = p.getAttribute('data-panel') !== btn.getAttribute('data-tab'); });
+          });
+        });
+
+        // ---- collapsible panels: focus management + Esc to close ----
+        // On open, focus moves to the panel title (the summary); on close it
+        // returns to that same trigger element. Esc closes the open panel.
+        var userInteracted = false;
+        ['pointerdown', 'keydown'].forEach(function (evt) {
+          document.addEventListener(evt, function () { userInteracted = true; }, { once: true, capture: true });
+        });
+        document.querySelectorAll('details.db').forEach(function (d) {
+          var summary = d.querySelector('summary');
+          if (!summary) return;
+          d.addEventListener('toggle', function () {
+            if (!userInteracted) return;
+            if (d.open) {
+              if (!d.contains(document.activeElement)) summary.focus({ preventScroll: true });
+            } else if (document.activeElement === document.body) {
+              // Focus was inside the panel body and got dropped on close:
+              // hand it back to the trigger.
+              summary.focus({ preventScroll: true });
+            }
+          });
+          d.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && d.open) {
+              e.preventDefault();
+              d.open = false;
+              summary.focus({ preventScroll: true });
+            }
+          });
+        });
+
+        // ---- plan picker ----
+        var state = { style: 'external', search: 'no', agents: 'no' };
+        var prPlan = document.getElementById('pr-plan');
+        var prDesc = document.getElementById('pr-desc');
+        function renderPicker() {
+          var needBiz = state.style === 'native' || state.search === 'yes' || state.agents === 'yes';
+          if (needBiz) {
+            var reasons = [];
+            if (state.style === 'native') reasons.push('Notion 自带 Agent 的完整版只在 Business / Enterprise');
+            if (state.search === 'yes') reasons.push('AI 会议纪要与第三方连接器企业搜索需要 Business');
+            if (state.agents === 'yes') reasons.push('Custom Agents 只能在 Business / Enterprise 创建');
+            prPlan.textContent = '建议：Business（$20/人/月，年付；月付 $24）';
+            prDesc.textContent = reasons.join('；') + '。' + (state.agents === 'yes'
+              ? '另需预留 credits 预算：$10 / 1,000 credits，先从每周跑一次开始，一个月后看 Settings → Credits 的实际消耗再定。'
+              : '单人年付 $240/年；每席位每月含 1,500 Standard + 500 Select credits。');
+          } else {
+            prPlan.textContent = '建议：Free 起步（$0）';
+            prDesc.textContent = '外部 AI 通过官方 MCP 读写 Notion 对所有计划开放，先免费跑通第一周的交接流程；想要 30 天页面历史和 5 GB 文件再升 Plus（$10/人/月，年付）。';
+          }
+        }
+        document.querySelectorAll('#picker .opt').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var q = btn.getAttribute('data-q');
+            state[q] = btn.getAttribute('data-v');
+            document.querySelectorAll('#picker .opt[data-q="' + q + '"]').forEach(function (b) {
+              b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+            });
+            renderPicker();
+          });
+        });
+        renderPicker();
+      })();
+    </script>
+  </body>
+</html>

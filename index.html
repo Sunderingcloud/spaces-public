@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>我的空间 · 命理风水 / 个人空间 / 塔罗 / 赚钱系统 / Muse 仪表盘 / Notion AI 团队协作指南</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1d1d1f;line-height:1.65;-webkit-font-smoothing:antialiased}
+header{padding:64px 20px 36px;text-align:center}
+header h1{margin:0;font-size:40px;font-weight:700;letter-spacing:-.5px}
+header p{margin:12px 0 0;color:#86868b;font-size:17px}
+main{max-width:980px;margin:0 auto;padding:8px 20px 80px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-top:24px}
+.card{display:block;text-decoration:none;color:inherit;background:#f5f5f7;border-radius:18px;padding:28px;transition:transform .15s ease,box-shadow .15s ease}
+.card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.08)}
+.card .icon{font-size:32px}
+.card h2{margin:12px 0 6px;font-size:22px}
+.card p{margin:0;color:#6e6e73;font-size:15px}
+.card .status{margin-top:14px;font-size:13px;color:#0071e3}
+.note{background:#f5f5f7;border-radius:12px;padding:14px 16px;font-size:14px;color:#6e6e73;margin-top:24px}
+.note b{color:#1d1d1f}
+footer{text-align:center;color:#86868b;font-size:13px;padding:24px}
+@media(max-width:600px){header h1{font-size:32px}header{padding:48px 16px 28px}}
+/* ---------- Cross-document View Transitions (item 9, mode a) ----------
+   Each card's icon/title carries the same view-transition-name as the
+   target space's header icon/title (verified against the live spaces):
+   命理风水标题/图标, personal-space-title/icon, 塔罗标题/图标,
+   赚钱系统标题/图标, muse-yi-biao-pan-title/icon. Notion guide card
+   has no target-side name, so it stays a plain jump. Browsers without
+   cross-document View Transitions ignore this and navigate directly. */
+@view-transition{navigation:auto}
+::view-transition-group(命理风水标题),::view-transition-group(命理风水图标),
+::view-transition-group(personal-space-title),::view-transition-group(personal-space-icon),
+::view-transition-group(塔罗标题),::view-transition-group(塔罗图标),
+::view-transition-group(赚钱系统标题),::view-transition-group(赚钱系统图标),
+::view-transition-group(muse-yi-biao-pan-title),::view-transition-group(muse-yi-biao-pan-icon){
+  animation-duration:420ms;animation-timing-function:cubic-bezier(.32,.72,0,1)}
+@media (max-width:760px){
+  ::view-transition-group(命理风水标题),::view-transition-group(命理风水图标),
+  ::view-transition-group(personal-space-title),::view-transition-group(personal-space-icon),
+  ::view-transition-group(塔罗标题),::view-transition-group(塔罗图标),
+  ::view-transition-group(赚钱系统标题),::view-transition-group(赚钱系统图标),
+  ::view-transition-group(muse-yi-biao-pan-title),::view-transition-group(muse-yi-biao-pan-icon){
+    animation-duration:580ms}
+}
+@media (prefers-reduced-motion:reduce){
+  ::view-transition-group(*){animation:none}
+  ::view-transition-old(*),::view-transition-new(*){animation-duration:.15s}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>我的空间</h1>
+  <p>六个空间，一个入口。全部是静态网页，双击打开就能用，数据只存在你自己的浏览器里。</p>
+</header>
+<main>
+  <div class="grid">
+    <a class="card" href="mingli-fengshui/index.html">
+      <div class="icon" style="view-transition-name:命理风水图标">☯️</div>
+      <h2 style="view-transition-name:命理风水标题">命理风水</h2>
+      <p>八字、紫微、奇门单事、姻缘、风水看宅与择日。一次录入生辰，四处共用。简化演示版，非精确排盘。</p>
+      <div class="status">当前状态：档案 0 个，解读记录 0 条（2026-11-30 核对）</div>
+    </a>
+    <a class="card" href="personal-space/index.html">
+      <div class="icon" style="view-transition-name:personal-space-icon">👤</div>
+      <h2 style="view-transition-name:personal-space-title">个人空间</h2>
+      <p>画像六段、心理测评入口与我问你答、健康、未来规划、16 位祖师指引。白蓝 Apple 风。</p>
+      <div class="status">当前状态：画像已填 1/6 段，测评 0 条，访谈已答 0/12（2026-11-30 核对；健康同步只在空间里，静态版不带健康数据）</div>
+    </a>
+    <a class="card" href="tarot/index.html">
+      <div class="icon" style="view-transition-name:塔罗图标">🃏</div>
+      <h2 style="view-transition-name:塔罗标题">塔罗</h2>
+      <p>78 张牌，6 种牌阵，真随机抽牌，每日一牌，牌库与历史记录。</p>
+      <div class="status">当前状态：占卜历史 0 条（2026-11-30 核对）</div>
+    </a>
+    <a class="card" href="money-system/index.html">
+      <div class="icon" style="view-transition-name:赚钱系统图标">📈</div>
+      <h2 style="view-transition-name:赚钱系统标题">赚钱系统</h2>
+      <p>总纲、模拟盘、热点推演、实盘备选。只做模拟验证，实盘未启动。</p>
+      <div class="status">当前状态：五盘空仓（A ¥20,000 / B ¥100,000 / C ¥100,000 / D ¥100,000 / E ¥100,000），交易 0，热点推演 24 条（2026-12-02 核对）</div>
+    </a>
+    <a class="card" href="muse-dashboard/index.html">
+      <div class="icon" style="view-transition-name:muse-yi-biao-pan-icon">📊</div>
+      <h2 style="view-transition-name:muse-yi-biao-pan-title">Muse 仪表盘</h2>
+      <p>记忆状态、系统文件、空间、技能、定时任务、项目、服务与邮箱检查。2026-12-02 新建时的快照。</p>
+      <div class="status">当前状态：建时快照（4 空间、95 技能、33 定时任务、12 项目），静态导出版；2026-12-02 筛选修复版</div>
+    </a>
+    <a class="card" href="notion-ai-guide/index.html">
+      <div class="icon">📋</div>
+      <h2>Notion AI 团队协作指南</h2>
+      <p>Notion 做实时工作台、GitHub 做版本档案库的分工方案，第一周最小迁移建议。2026-12-02 新建。</p>
+      <div class="status">当前状态：静态导出版；用户未拍板是否采用/迁移，未建账号未迁移</div>
+    </a>
+  </div>
+  <div class="note">
+    <b>怎么用：</b>下载本仓库后，双击本页 <b>index.html</b> 打开总首页，点卡片进各个空间；也可以进任意一个空间目录，双击里面的 index.html 直接打开。也可以在仓库根目录跑 <b>python3 -m http.server</b> 再用浏览器访问。数据只存在本机浏览器 localStorage 里，不上传到任何服务器。命理风水与塔罗的排盘 / 抽牌为前端简化演示版，完整精确排盘以原 skill 的 Python 脚本为准；赚钱系统只做模拟验证，不构成投资建议。
+  </div>
+</main>
+<footer>私有仓库，仅自己用，不要公开。</footer>
+</body>
+</html>

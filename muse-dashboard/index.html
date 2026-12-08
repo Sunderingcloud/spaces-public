@@ -1,0 +1,1415 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title>Muse 仪表盘</title>
+    <style>
+      :root{
+        --bg:#f5f5f7;
+        --card:#ffffff;
+        --ink:#1d1d1f;
+        --ink-2:#424245;
+        --ink-3:#6e6e73;
+        --blue:#0071e3;
+        --blue-dark:#0060c9;
+        --blue-soft:#e8f1fd;
+        --green:#1d9e50;
+        --green-soft:#e6f6ec;
+        --amber:#b25e00;
+        --amber-soft:#fdf1e0;
+        --red:#d70015;
+        --line:#e3e3e6;
+        --chip:#f0f0f2;
+        --radius:18px;
+        --shadow:0 1px 3px rgba(0,0,0,.05),0 8px 24px rgba(0,0,0,.04);
+      }
+      *{box-sizing:border-box}
+      html{scroll-behavior:smooth}
+      body{
+        margin:0;background:var(--bg);color:var(--ink);
+        font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+        font-size:16px;line-height:1.55;
+        -webkit-font-smoothing:antialiased;
+      }
+      button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
+      .wrap{max-width:1080px;margin:0 auto;padding:0 20px 56px}
+
+      /* ---------- Cross-document View Transitions (item 9, mode a) ----------
+         The home page's "Muse 仪表盘" card carries the same two
+         view-transition-names on its card title and card icon. With
+         navigation:auto opted in on both documents, clicking that card
+         morphs the card title into this page's hero title and stretches
+         the card icon into this page's mascot, and going back reverses
+         along the same path. Browsers without cross-document View
+         Transitions ignore all of this and navigate directly, exactly
+         as before. Only the transition is affected — layout, content
+         and final resting positions are unchanged. */
+      @view-transition{navigation:auto}
+      .hero-text h1{view-transition-name:muse-yi-biao-pan-title}
+      .mascot{view-transition-name:muse-yi-biao-pan-icon}
+      ::view-transition-group(muse-yi-biao-pan-title),
+      ::view-transition-group(muse-yi-biao-pan-icon){
+        animation-duration:420ms; /* desktop full-screen expand: 300–470ms */
+        animation-timing-function:cubic-bezier(.32,.72,0,1);
+      }
+      @media (max-width:760px){
+        ::view-transition-group(muse-yi-biao-pan-title),
+        ::view-transition-group(muse-yi-biao-pan-icon){
+          animation-duration:580ms; /* phone full-screen expand: 450–700ms */
+        }
+      }
+      @media (prefers-reduced-motion:reduce){
+        /* Reduced motion: no travel or scaling for the shared elements —
+           the state change keeps only an ~150ms cross-fade. */
+        ::view-transition-group(muse-yi-biao-pan-title),
+        ::view-transition-group(muse-yi-biao-pan-icon){animation:none}
+        ::view-transition-old(muse-yi-biao-pan-title),
+        ::view-transition-new(muse-yi-biao-pan-title),
+        ::view-transition-old(muse-yi-biao-pan-icon),
+        ::view-transition-new(muse-yi-biao-pan-icon),
+        ::view-transition-old(root),
+        ::view-transition-new(root){animation-duration:.15s}
+      }
+
+      /* ---------- Hero ---------- */
+      .hero{display:flex;align-items:center;gap:22px;padding:34px 6px 8px;flex-wrap:wrap}
+      .mascot{flex:0 0 auto;width:118px;height:118px}
+      .hero-text h1{font-size:30px;line-height:1.2;margin:0 0 6px;font-weight:700;letter-spacing:-.01em}
+      .hero-text p{margin:0;color:var(--ink-2);font-size:16px}
+      .hero-text .role{display:inline-block;margin-top:10px;background:var(--blue-soft);color:var(--blue-dark);
+        font-size:13px;font-weight:600;padding:4px 12px;border-radius:999px}
+
+      .snapshot{margin:18px 0 6px;background:var(--blue);color:#fff;border-radius:14px;
+        padding:13px 18px;font-size:14.5px;line-height:1.6;display:flex;gap:10px;align-items:flex-start}
+      .snapshot svg{flex:0 0 auto;margin-top:2px}
+      .snapshot strong{font-weight:700}
+
+      /* ---------- Section filter ---------- */
+      .filterbar{position:sticky;top:0;z-index:20;background:rgba(245,245,247,.88);backdrop-filter:blur(12px);
+        -webkit-backdrop-filter:blur(12px);padding:14px 0 10px;margin:0 -4px}
+      .filterbar .lbl{display:block;font-size:12.5px;line-height:1.4;color:var(--ink-3);margin:0 4px 8px;font-weight:600;white-space:nowrap}
+      .chips{position:relative;display:flex;flex-wrap:nowrap;gap:8px;padding:0 4px;overflow-x:auto;overflow-y:hidden;
+        -webkit-overflow-scrolling:touch;scrollbar-width:none;-ms-overflow-style:none}
+      .chips::-webkit-scrollbar{display:none}
+      /* Shared selection capsule (mode g): one element travels between chips
+         inside the single-row scroller. It paints above the chips' own
+         backgrounds but below their labels (.ftxt), and moves with transform
+         only — translate + horizontal stretch + ~15% vertical squash. */
+      .capsule{position:absolute;left:0;top:0;z-index:1;border-radius:999px;background:var(--blue);
+        pointer-events:none;opacity:0;transform-origin:0 50%;will-change:transform}
+      .chips.capsule-on .capsule{opacity:1}
+      .fchip{flex:0 0 auto;white-space:nowrap;border:1px solid var(--line);background:var(--card);color:var(--ink-2);border-radius:999px;
+        padding:0 16px;font-size:14px;font-weight:500;cursor:pointer;min-height:38px;transition:background .15s,color .15s,border-color .15s}
+      .fchip .ftxt{position:relative;z-index:2}
+      .fchip:hover{border-color:var(--blue);color:var(--blue)}
+      /* Fallback before the capsule is live: the pressed chip paints itself. */
+      .chips:not(.capsule-on) .fchip[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
+      /* With the capsule live, the selected chip turns transparent and lets
+         the capsule show through; its label stays above the capsule. */
+      .chips.capsule-on .fchip.sel{background:transparent;border-color:transparent;color:#fff}
+      .chips.capsule-on .fchip.sel:hover{border-color:transparent;color:#fff}
+
+      /* ---------- Sections & cards ---------- */
+      section{margin-top:30px}
+      section[hidden]{display:none}
+      .sec-head{display:flex;align-items:baseline;gap:12px;margin:0 2px 14px;flex-wrap:wrap}
+      .sec-head h2{font-size:22px;margin:0;font-weight:700;letter-spacing:-.01em}
+      .sec-head .sub{color:var(--ink-3);font-size:13.5px}
+      .card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px}
+      .card + .card{margin-top:14px}
+      .card h3{margin:0 0 12px;font-size:16.5px;font-weight:700;overflow-wrap:break-word}
+      .card h3 .tag{font-size:12px;font-weight:600;color:var(--blue-dark);background:var(--blue-soft);
+        border-radius:999px;padding:2px 10px;margin-left:8px;vertical-align:2px}
+
+      /* ---------- Stat strip ---------- */
+      .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+      .stat{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px 18px 14px}
+      .stat .num{font-size:32px;font-weight:700;line-height:1.1;letter-spacing:-.02em}
+      .stat .num small{font-size:15px;font-weight:600;color:var(--ink-3)}
+      .stat .cap{font-size:13.5px;color:var(--ink-2);margin-top:4px}
+      .stat .cap b{color:var(--ink);font-weight:600}
+      .stat .ok{color:var(--green);font-weight:700}
+      .stat .off{color:var(--red);font-weight:700}
+
+      /* ---------- Lists ---------- */
+      .rows{display:flex;flex-direction:column}
+      .row{display:flex;align-items:center;gap:12px;padding:11px 2px;border-bottom:1px solid var(--line)}
+      .row:last-child{border-bottom:none}
+      .row .grow{flex:1;min-width:0}
+      .scene-row{flex-direction:column;align-items:stretch;gap:3px}
+      .scene-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+      .scene-top .mono{flex:0 1 auto;min-width:0;overflow-wrap:anywhere;font-weight:600;color:var(--ink)}
+      .scene-desc{font-size:13.5px;color:var(--ink-3);line-height:1.5;overflow-wrap:break-word}
+      .row .mono{overflow-wrap:anywhere}
+      .bar-row .fname{min-width:0;overflow-wrap:anywhere}
+      .mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:14px}
+      .muted{color:var(--ink-3);font-size:13.5px}
+      .desc{color:var(--ink-2);font-size:14px}
+      .badge{flex:0 0 auto;font-size:12.5px;font-weight:600;border-radius:999px;padding:3px 11px;white-space:nowrap}
+      .badge.blue{background:var(--blue-soft);color:var(--blue-dark)}
+      .badge.green{background:var(--green-soft);color:var(--green)}
+      .badge.amber{background:var(--amber-soft);color:var(--amber)}
+      .badge.gray{background:var(--chip);color:var(--ink-2)}
+
+      .bar-row{display:flex;align-items:center;gap:12px;padding:9px 2px;border-bottom:1px solid var(--line)}
+      .bar-row:last-child{border-bottom:none}
+      .bar-row .fname{flex:0 0 168px}
+      .bar-track{flex:1;height:8px;background:var(--chip);border-radius:99px;overflow:hidden}
+      .bar-fill{height:100%;background:var(--blue);border-radius:99px}
+      .bar-num{flex:0 0 74px;text-align:right;font-size:13.5px;color:var(--ink-2)}
+
+      .callout{background:var(--blue-soft);border-radius:14px;padding:16px 18px;font-size:14.5px;line-height:1.7;color:var(--ink)}
+      .callout b{color:var(--blue-dark)}
+      .warn{background:var(--amber-soft);border-radius:14px;padding:14px 18px;font-size:14.5px;line-height:1.7}
+      .warn b{color:var(--amber)}
+
+      .disk{display:flex;align-items:center;gap:14px;margin-top:6px}
+      .disk .track{flex:1;height:10px;background:var(--chip);border-radius:99px;overflow:hidden}
+      .disk .fill{height:100%;width:2%;background:var(--blue);border-radius:99px;min-width:6px}
+
+      .dirchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+      .dirchip{background:var(--chip);border-radius:9px;padding:6px 13px;font-size:14px}
+
+      /* ---------- Space cards ---------- */
+      .space-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+      .space-item{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;
+        display:flex;align-items:center;gap:14px}
+      .space-item .dot{flex:0 0 auto;width:44px;height:44px;border-radius:12px;background:var(--blue-soft);
+        display:flex;align-items:center;justify-content:center;color:var(--blue)}
+      .space-item .nm{font-size:17px;font-weight:700}
+      .space-item .st{font-size:13px;color:var(--ink-3)}
+
+      /* ---------- Search ---------- */
+      .searchbox{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);
+        border-radius:12px;padding:0 14px;margin-bottom:14px}
+      .searchbox svg{flex:0 0 auto;color:var(--ink-3)}
+      .searchbox input{flex:1;border:none;outline:none;font-size:15.5px;background:transparent;color:var(--ink);min-height:44px;font-family:inherit}
+      .searchbox input::placeholder{color:var(--ink-3)}
+      .count-note{font-size:13.5px;color:var(--ink-3);margin:0 2px 10px}
+      .skill-wrap{position:relative;display:flex;flex-wrap:wrap;gap:7px}
+      .skill{position:relative;transform-origin:0 0;background:var(--chip);border:1px solid transparent;border-radius:8px;padding:5px 11px;font-size:13.5px;
+        font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:var(--ink);
+        cursor:pointer;min-height:34px;line-height:1.35;text-align:left;
+        transition:background .15s,color .15s,border-color .15s}
+      .skill:hover{border-color:var(--blue);color:var(--blue-dark)}
+      .skill:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+      .skill[hidden]{display:none}
+      /* Mode b: the chip itself becomes the detail panel. The inner wrapper
+         is counter-transformed by the FLIP script so text never distorts;
+         the label stays on one line and scales, the description is a block
+         that only exists visually in the expanded state. */
+      .sk-inner{display:block;position:relative;transform-origin:0 0}
+      .sk-name{display:inline-block;transform-origin:0 0;overflow-wrap:anywhere}
+      .sk-desc{display:none}
+      .skill.expanded{flex:0 0 100%;max-width:100%;background:var(--blue-soft);border-color:transparent;
+        color:var(--ink);border-radius:10px;padding:12px 14px}
+      .skill.expanded:hover{border-color:transparent;color:var(--ink)}
+      .skill.expanded .sk-name{font-size:15.5px;font-weight:700;color:var(--blue-dark)}
+      .skill.expanded .sk-desc{display:block;margin-top:3px;font-size:14.5px;line-height:1.65;color:var(--ink);
+        font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;white-space:normal}
+      .empty-note{display:none;color:var(--ink-3);font-size:14px;padding:8px 2px}
+      .empty-note.show{display:block}
+
+      /* ---------- State transitions (item 5: reduced motion + focus) ---------- */
+      /* Only transform animates displacement; final layout is the real layout.
+         Section visibility and the skill-chip morph are driven by script
+         (WAAPI / rAF FLIP, transform + opacity only), so they carry no CSS
+         entrance animation of their own. */
+      .sec-head h2:focus{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+
+      /* ---------- Projects ---------- */
+      .proj-grid{position:relative;display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+      .proj{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px 20px}
+      .proj[hidden]{display:none}
+      .proj .t{font-size:16px;font-weight:700;line-height:1.4;margin-bottom:5px}
+      .proj .s{font-size:14px;color:var(--ink-2);line-height:1.6}
+
+      /* ---------- Services ---------- */
+      .svc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+      .svc{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
+      .svc .head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+      .svc .name{font-size:17px;font-weight:700}
+      .svc p{margin:0 0 8px;font-size:14px;color:var(--ink-2);line-height:1.65}
+      .svc p:last-child{margin-bottom:0}
+      .repo-wrap{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+      .repo{background:var(--chip);border-radius:7px;padding:3px 9px;font-size:12.5px;
+        font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+
+      /* ---------- Mail ---------- */
+      .mail{padding:10px 2px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:flex-start}
+      .mail:last-child{border-bottom:none}
+      .mail .unread-dot{flex:0 0 auto;width:9px;height:9px;border-radius:50%;background:var(--blue);margin-top:8px}
+      .mail .read-dot{flex:0 0 auto;width:9px;height:9px;border-radius:50%;background:transparent;margin-top:8px}
+      .mail .body{flex:1;min-width:0}
+      .mail .from{font-size:14.5px;font-weight:600}
+      .mail .subj{font-size:14.5px;color:var(--ink)}
+      .mail.unread .subj{font-weight:600}
+      .mail .time{flex:0 0 auto;font-size:13px;color:var(--ink-3);white-space:nowrap}
+      .mail .state{font-size:12px;color:var(--ink-3)}
+
+      footer{margin-top:44px;padding:18px 6px 0;border-top:1px solid var(--line);
+        font-size:12.5px;color:var(--ink-3);line-height:1.7}
+
+      @media (max-width:760px){
+        .stats{grid-template-columns:repeat(2,1fr)}
+        .space-grid,.proj-grid{grid-template-columns:1fr}
+        .svc-grid{grid-template-columns:1fr}
+        .hero{gap:16px;padding-top:24px}
+        .mascot{width:92px;height:92px}
+        .hero-text h1{font-size:25px}
+        .bar-row .fname{flex-basis:128px}
+        .card{padding:18px}
+      }
+      @media (prefers-reduced-motion:reduce){
+        html{scroll-behavior:auto}
+        /* Reduced motion: no displacement or scaling anywhere — state
+           switches keep only an ~150ms opacity fade. */
+        *,*::before,*::after{
+          animation-duration:.15s !important;
+          animation-iteration-count:1 !important;
+          transition-duration:.15s !important;
+          scroll-behavior:auto !important;
+        }
+        .fchip,.skill{transition-property:opacity,background-color,color,border-color}
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <!-- ===== Hero ===== -->
+      <header class="hero">
+        <svg class="mascot" viewBox="0 0 120 120" role="img" aria-label="小陈，Muse 吉祥物风格的圆形角色">
+          <!-- antenna -->
+          <line x1="60" y1="16" x2="60" y2="30" stroke="#0071e3" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="60" cy="12" r="6" fill="#ff9f0a"/>
+          <!-- ears -->
+          <circle cx="14" cy="66" r="8" fill="#5eb1ff"/>
+          <circle cx="106" cy="66" r="8" fill="#5eb1ff"/>
+          <!-- body -->
+          <circle cx="60" cy="68" r="46" fill="#0071e3"/>
+          <ellipse cx="60" cy="82" rx="30" ry="24" fill="#3d97f5"/>
+          <!-- face -->
+          <ellipse cx="60" cy="64" rx="33" ry="29" fill="#ffffff"/>
+          <!-- eyes -->
+          <ellipse cx="48" cy="60" rx="5.5" ry="8" fill="#1d1d1f"/>
+          <ellipse cx="72" cy="60" rx="5.5" ry="8" fill="#1d1d1f"/>
+          <circle cx="50" cy="56.5" r="2.2" fill="#ffffff"/>
+          <circle cx="74" cy="56.5" r="2.2" fill="#ffffff"/>
+          <!-- cheeks -->
+          <ellipse cx="36" cy="72" rx="5.5" ry="3.6" fill="#ffb3c2"/>
+          <ellipse cx="84" cy="72" rx="5.5" ry="3.6" fill="#ffb3c2"/>
+          <!-- smile -->
+          <path d="M50 72 Q60 81 70 72" fill="none" stroke="#1d1d1f" stroke-width="3.4" stroke-linecap="round"/>
+          <!-- waving arm -->
+          <path d="M100 84 Q112 76 110 62" fill="none" stroke="#0071e3" stroke-width="7" stroke-linecap="round"/>
+          <circle cx="110" cy="59" r="5.5" fill="#0071e3"/>
+        </svg>
+        <div class="hero-text">
+          <h1>你好，我是小陈</h1>
+          <p>这是属于 Muse 的仪表盘 —— 我的记忆、文件、技能、定时任务和正在进行的事，都在这里。</p>
+          <span class="role">助手 · 小陈</span>
+        </div>
+      </header>
+
+      <div class="snapshot" role="note">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="#fff" stroke-width="2"/><path d="M12 7v5l3.5 2" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+        <span><strong>数据快照：2026-12-02 11:11 CST</strong> · 静态快照，下次打开不会自动刷新，数字全部来自当时真实查询，不是演示数据。</span>
+      </div>
+
+      <!-- ===== Section filter ===== -->
+      <nav class="filterbar" aria-label="按区块筛选">
+        <p class="lbl">按区块筛选</p>
+        <div class="chips" id="filterChips">
+          <span class="capsule" id="filterCapsule" aria-hidden="true"></span>
+          <button type="button" class="fchip" data-filter="all" aria-pressed="true"><span class="ftxt">全部</span></button>
+          <button type="button" class="fchip" data-filter="overview" aria-pressed="false"><span class="ftxt">总览</span></button>
+          <button type="button" class="fchip" data-filter="memory" aria-pressed="false"><span class="ftxt">记忆</span></button>
+          <button type="button" class="fchip" data-filter="files" aria-pressed="false"><span class="ftxt">系统文件</span></button>
+          <button type="button" class="fchip" data-filter="spaces" aria-pressed="false"><span class="ftxt">Space</span></button>
+          <button type="button" class="fchip" data-filter="skills" aria-pressed="false"><span class="ftxt">Skill</span></button>
+          <button type="button" class="fchip" data-filter="cron" aria-pressed="false"><span class="ftxt">定时任务</span></button>
+          <button type="button" class="fchip" data-filter="projects" aria-pressed="false"><span class="ftxt">项目</span></button>
+          <button type="button" class="fchip" data-filter="services" aria-pressed="false"><span class="ftxt">联动服务</span></button>
+          <button type="button" class="fchip" data-filter="mail" aria-pressed="false"><span class="ftxt">邮件</span></button>
+        </div>
+      </nav>
+
+      <!-- ===== 1. 总览 ===== -->
+      <section data-section="overview" aria-labelledby="h-overview">
+        <div class="sec-head"><h2 tabindex="-1" id="h-overview">总览</h2><span class="sub">2026-12-02 11:11 查询结果</span></div>
+        <div class="stats">
+          <div class="stat"><div class="num">4</div><div class="cap">Space 空间</div></div>
+          <div class="stat"><div class="num">95</div><div class="cap">Skill 技能 · 系统 <b>57</b> + 自定义 <b>38</b></div></div>
+          <div class="stat"><div class="num">33</div><div class="cap">定时任务已启用 · 含系统 <b>26</b> 个</div></div>
+          <div class="stat"><div class="num">12</div><div class="cap">进行中项目 / 目标</div></div>
+          <div class="stat"><div class="num">80<small> 行</small></div><div class="cap">记忆文件 MEMORY.md</div></div>
+          <div class="stat"><div class="num ok">已接通</div><div class="cap">GitHub · 账号 Sunderingcloud</div></div>
+          <div class="stat"><div class="num ok">已接通</div><div class="cap">Outlook · <b>2</b> 个邮箱</div></div>
+          <div class="stat"><div class="num off">未接通</div><div class="cap">Gmail · 查询返回 not_connected</div></div>
+        </div>
+      </section>
+
+      <!-- ===== 2. Memory ===== -->
+      <section data-section="memory" aria-labelledby="h-memory">
+        <div class="sec-head"><h2 tabindex="-1" id="h-memory">Memory 当前状态</h2><span class="sub">memory 总大小约 984K</span></div>
+
+        <div class="card">
+          <h3>主记忆 MEMORY.md</h3>
+          <div class="rows">
+            <div class="row"><span class="grow desc">行数</span><span class="badge blue">80 行</span></div>
+            <div class="row"><span class="grow desc">大小</span><span class="badge blue">20,669 字节</span></div>
+            <div class="row"><span class="grow desc">最后更新</span><span class="badge gray">2026-12-02 10:50</span></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>每日流水</h3>
+          <div class="bar-row"><span class="fname mono">2026-11-29.md</span><span class="bar-track"><span class="bar-fill" style="width:82.7%"></span></span><span class="bar-num"><span class="count-num" data-val="443" data-dec="0">443</span> 行</span></div>
+          <div class="bar-row"><span class="fname mono">2026-11-30.md</span><span class="bar-track"><span class="bar-fill" style="width:100%"></span></span><span class="bar-num"><span class="count-num" data-val="536" data-dec="0">536</span> 行</span></div>
+          <div class="bar-row"><span class="fname mono">2026-12-01.md</span><span class="bar-track"><span class="bar-fill" style="width:64.6%"></span></span><span class="bar-num"><span class="count-num" data-val="346" data-dec="0">346</span> 行</span></div>
+          <div class="bar-row"><span class="fname mono">2026-12-02.md</span><span class="bar-track"><span class="bar-fill" style="width:20.5%"></span></span><span class="bar-num"><span class="count-num" data-val="110" data-dec="0">110</span> 行</span></div>
+        </div>
+
+        <div class="card">
+          <h3>场景路由 memory/scenes/</h3>
+          <div class="rows">
+            <div class="row scene-row"><div class="scene-top"><span class="mono">规矩.md</span><span class="badge blue">51 行</span></div><div class="scene-desc">10 条工作规矩 + GitHub 备份规则 + 邮箱分工</div></div>
+            <div class="row scene-row"><div class="scene-top"><span class="mono">收藏.md</span><span class="badge blue">13 行</span></div><div class="scene-desc">值得留存备查的外界资料</div></div>
+            <div class="row scene-row"><div class="scene-top"><span class="mono">用户.md</span><span class="badge blue">8 行</span></div><div class="scene-desc">个人资料、目标、认识的人</div></div>
+            <div class="row scene-row"><div class="scene-top"><span class="mono">事项.md</span><span class="badge blue">8 行</span></div><div class="scene-desc">进行中的项目、任务与承诺</div></div>
+            <div class="row scene-row"><div class="scene-top"><span class="mono">决策.md</span><span class="badge blue">7 行</span></div><div class="scene-desc">已拍板的事与当时理由</div></div>
+            <div class="row scene-row"><div class="scene-top"><span class="mono">信息.md</span><span class="badge blue">5 行</span></div><div class="scene-desc">外界情报线索，带期限</div></div>
+            <div class="row scene-row"><div class="scene-top"><span class="mono">方法.md</span><span class="badge blue">5 行</span></div><div class="scene-desc">执行任务中学来的做法</div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>最新一条流水要点</h3>
+          <div class="callout">
+            第 2 步重做批：<b>2026-12-02 13:30 取出</b>（昨晚 21:30 入浴，共 16 小时），<b>13:00 有取出提醒</b>；6 片基线均为 <b>0.0648 g</b>。
+          </div>
+          <div class="warn" style="margin-top:12px">
+            <b>待确认：</b>分装体积待 12-02 确认 —— 每浴 80 mL 还是 40 mL（若各 40 mL，浓度为 SOP 的 2 倍，属重大偏差）。
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 3. 系统文件 ===== -->
+      <section data-section="files" aria-labelledby="h-files">
+        <div class="sec-head"><h2 tabindex="-1" id="h-files">系统文件</h2><span class="sub">~/ 根目录 · 磁盘 /home/hatch 150G，已用 1.7G（2%）</span></div>
+        <div class="card">
+          <h3>根目录文件</h3>
+          <div class="rows">
+            <div class="row"><span class="mono grow">AGENTS.md</span><span class="desc">工作手册</span></div>
+            <div class="row"><span class="mono grow">SOUL.md</span><span class="desc">人格</span></div>
+            <div class="row"><span class="mono grow">IDENTITY.md</span><span class="desc">名字：小陈</span></div>
+            <div class="row"><span class="mono grow">USER.md</span><span class="desc">用户资料</span></div>
+            <div class="row"><span class="mono grow">MEMORY.md</span><span class="desc">主记忆 · 80 行</span></div>
+            <div class="row"><span class="mono grow">PROACTIVE_PREFERENCES.md</span><span class="desc">主动工作偏好</span></div>
+            <div class="row"><span class="mono grow">TOOLS.md</span><span class="desc">本地工具备注</span></div>
+            <div class="row"><span class="mono grow">HEARTBEAT.md</span><span class="desc">心跳任务清单</span></div>
+          </div>
+          <h3 style="margin-top:22px">目录</h3>
+          <div class="dirchips">
+            <span class="dirchip mono">workspace/</span>
+            <span class="dirchip mono">memory/</span>
+            <span class="dirchip mono">dreams/</span>
+            <span class="dirchip mono">docs/</span>
+            <span class="dirchip mono">config/</span>
+          </div>
+          <h3 style="margin-top:22px">磁盘用量</h3>
+          <div class="disk">
+            <span class="track"><span class="fill" style="display:block;width:2%"></span></span>
+            <span class="muted">已用 <span class="count-num" data-val="1.7" data-dec="1">1.7</span>G / 150G（<span class="count-num" data-val="2" data-dec="0">2</span>%）</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 4. Space ===== -->
+      <section data-section="spaces" aria-labelledby="h-spaces">
+        <div class="sec-head"><h2 tabindex="-1" id="h-spaces">Space 列表</h2><span class="sub">共 4 个，全部在 sidebar</span></div>
+        <div class="space-grid">
+          <div class="space-item">
+            <span class="dot"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3.5 9h17M3.5 15h17"/></svg></span>
+            <span><span class="nm">命理风水空间</span><br><span class="st">Space · 已在 sidebar</span></span>
+          </div>
+          <div class="space-item">
+            <span class="dot"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.5 5.6L20.5 9l-4.3 4 1.2 6L12 16l-5.4 3 1.2-6L3.5 9l6-.4z"/></svg></span>
+            <span><span class="nm">塔罗空间</span><br><span class="st">Space · 已在 sidebar</span></span>
+          </div>
+          <div class="space-item">
+            <span class="dot"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c1.4-3.6 4.2-5.4 7.5-5.4s6.1 1.8 7.5 5.4"/></svg></span>
+            <span><span class="nm">个人空间</span><br><span class="st">Space · 已在 sidebar</span></span>
+          </div>
+          <div class="space-item">
+            <span class="dot"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9m5.5 10V5M15 19v-8m5 8V7"/></svg></span>
+            <span><span class="nm">赚钱系统空间</span><br><span class="st">Space · 已在 sidebar</span></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 5. Skill ===== -->
+      <section data-section="skills" aria-labelledby="h-skills">
+        <div class="sec-head"><h2 tabindex="-1" id="h-skills">Skill 列表</h2><span class="sub">共 95 个 · 系统 57 + 自定义 38 · 点任意标签看中文说明，再点收起</span></div>
+        <div class="searchbox">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>
+          <input id="skillSearch" type="search" placeholder="搜索 Skill 名称…" aria-label="搜索 Skill 名称" />
+        </div>
+        <p class="count-note" id="skillCount"></p>
+        <div class="card">
+          <h3>系统 Skill<span class="tag">57 个</span></h3>
+          <div class="skill-wrap" id="sysSkills"></div>
+          <p class="empty-note" id="sysEmpty">这一组里没有匹配的 Skill。</p>
+        </div>
+        <div class="card">
+          <h3>自定义 Skill<span class="tag">38 个</span></h3>
+          <div class="skill-wrap" id="customSkills"></div>
+          <p class="empty-note" id="customEmpty">这一组里没有匹配的 Skill。</p>
+        </div>
+      </section>
+
+      <!-- ===== 6. 定时任务 ===== -->
+      <section data-section="cron" aria-labelledby="h-cron">
+        <div class="sec-head"><h2 tabindex="-1" id="h-cron">正在自动运行的定时任务</h2><span class="sub">共 33 个已启用 · 用户相关 7 个 + 系统 26 个</span></div>
+        <div class="card">
+          <h3>与你直接相关</h3>
+          <div class="rows">
+            <div class="row"><span class="grow"><span class="mono">spaces-github-daily-backup</span><br><span class="muted">空间与记忆 GitHub 每小时备份</span></span><span class="badge blue">每小时 1 次</span></div>
+            <div class="row"><span class="grow"><span class="mono">personal-space-health-daily-refresh</span><br><span class="muted">个人空间健康每日刷新</span></span><span class="badge blue">每天 08:42:19</span></div>
+            <div class="row"><span class="grow"><span class="mono">shanghai-ai-weekend-events-daily</span><br><span class="muted">上海附近周末 AI 线下活动每日检查</span></span><span class="badge blue">每天 09:11:59</span></div>
+            <div class="row"><span class="grow"><span class="mono">zhuan-qian-daily-close-refresh</span><br><span class="muted">赚钱系统收盘刷新</span></span><span class="badge blue">周一至周五 16:30</span></div>
+            <div class="row"><span class="grow"><span class="mono">keyan2-step2-redo-removal-reminder</span><br><span class="muted">第 2 步重做两浴取出提醒</span></span><span class="badge amber">单次 · 12-02 13:00</span></div>
+            <div class="row"><span class="grow"><span class="mono">heartbeat</span><br><span class="muted">心跳巡检</span></span><span class="badge blue">每 30 分钟</span></div>
+            <div class="row"><span class="grow"><span class="mono">agentic-feature-tour</span><br><span class="muted">功能巡览</span></span><span class="badge blue">每天 10:20:04</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>系统任务<span class="tag">26 个</span></h3>
+          <div class="rows">
+            <div class="row"><span class="grow"><span class="mono">feed-pulse-00 ～ feed-pulse-23</span><br><span class="muted">每小时整点运行</span></span><span class="badge gray">24 个</span></div>
+            <div class="row"><span class="grow"><span class="mono">deterministic-doctor</span><br><span class="muted">系统自检</span></span><span class="badge gray">每小时</span></div>
+            <div class="row"><span class="grow"><span class="mono">profile-image</span><br><span class="muted">头像图更新</span></span><span class="badge gray">每 168 小时</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 7. 项目 ===== -->
+      <section data-section="projects" aria-labelledby="h-projects">
+        <div class="sec-head"><h2 tabindex="-1" id="h-projects">正在进行中的项目</h2><span class="sub">12 个进行中目标</span></div>
+        <div class="searchbox">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>
+          <input id="projSearch" type="search" placeholder="搜索项目…" aria-label="搜索项目" />
+        </div>
+        <p class="count-note" id="projCount"></p>
+        <div class="proj-grid" id="projGrid"></div>
+        <p class="empty-note" id="projEmpty">没有匹配的项目。</p>
+      </section>
+
+      <!-- ===== 8. 联动服务 ===== -->
+      <section data-section="services" aria-labelledby="h-services">
+        <div class="sec-head"><h2 tabindex="-1" id="h-services">正在联动的服务</h2><span class="sub">仅列出本次已核实状态的服务</span></div>
+        <div class="svc-grid">
+          <div class="svc">
+            <div class="head"><span class="name">GitHub</span><span class="badge green">已接通</span></div>
+            <p>账号：<b>Sunderingcloud</b></p>
+            <p>私有仓库 9 个：原有 3 个 + 新建 6 个。</p>
+            <div class="repo-wrap">
+              <span class="repo">muse</span><span class="repo">grok-bots-handoff</span><span class="repo">eye-health-2026</span><span class="repo">mingli-fengshui</span><span class="repo">tarot</span><span class="repo">personal-space</span><span class="repo">money-system</span><span class="repo">research</span><span class="repo">personal</span>
+            </div>
+          </div>
+          <div class="svc">
+            <div class="head"><span class="name">Outlook Mail</span><span class="badge green">已接通</span></div>
+            <p>2 个邮箱：</p>
+            <p><span class="mono">demo-work@example.com</span><br><span class="muted">工作 / 实习</span></p>
+            <p><span class="mono">demo-personal@example.com</span><br><span class="muted">个人 / 注册</span></p>
+          </div>
+          <div class="svc">
+            <div class="head"><span class="name">Gmail</span><span class="badge amber">未接通</span></div>
+            <p>2026-12-02 11:11 查询返回 <span class="mono">not_connected</span>，需要你点连接之后才能查。</p>
+            <p class="muted">其余连接器未在本页核实状态，不在此列出。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 9. 邮件 ===== -->
+      <section data-section="mail" aria-labelledby="h-mail">
+        <div class="sec-head"><h2 tabindex="-1" id="h-mail">邮件检查</h2><span class="sub">Outlook 查询于 2026-12-02 11:11 · Gmail 未接通，查不到</span></div>
+
+        <div class="card">
+          <h3>demo-work@example.com<span class="tag">工作 / 实习 · 最新 5 封</span></h3>
+          <div class="mail unread"><span class="unread-dot"></span><span class="body"><span class="from">IPRoyal</span> · <span class="subj">3 dashboard features most users discover too late</span> <span class="state">· 未读</span></span><span class="time">11-30 17:00</span></div>
+          <div class="mail unread"><span class="unread-dot"></span><span class="body"><span class="from">IPRoyal</span> · <span class="subj">The proxy setting most users miss at first</span> <span class="state">· 未读</span></span><span class="time">11-29 17:00</span></div>
+          <div class="mail"><span class="read-dot"></span><span class="body"><span class="from">Microsoft 帐户团队</span> · <span class="subj">连接到 Microsoft 帐户的新应用（Muse 已连接）</span> <span class="state">· 已读</span></span><span class="time">11-29 16:27</span></div>
+          <div class="mail"><span class="read-dot"></span><span class="body"><span class="from">法拉利客服</span> · <span class="subj">您的轻享版月付套餐已开通（8.80 元，100GB，到期 2026-12-28）</span> <span class="state">· 已读</span></span><span class="time">11-28 23:41</span></div>
+          <div class="mail"><span class="read-dot"></span><span class="body"><span class="from">IPRoyal</span> · <span class="subj">Is it working the way you expected?</span> <span class="state">· 已读</span></span><span class="time">11-28 17:00</span></div>
+        </div>
+
+        <div class="card">
+          <h3>demo-personal@example.com<span class="tag">个人 / 注册 · 最新 5 封</span></h3>
+          <div class="mail unread"><span class="unread-dot"></span><span class="body"><span class="from">Meta</span> · <span class="subj">登录验证码邮件</span> <span class="state">· 未读（验证码内容不在页面展示）</span></span><span class="time">12-02 10:57</span></div>
+          <div class="mail unread"><span class="unread-dot"></span><span class="body"><span class="from">Meta</span> · <span class="subj">Get first dibs on Muse Charm</span> <span class="state">· 未读</span></span><span class="time">12-02 03:09</span></div>
+          <div class="mail unread"><span class="unread-dot"></span><span class="body"><span class="from">Instagram</span> · <span class="subj">看看 sftwwl 和其他 8 位用户分享的内容</span> <span class="state">· 未读</span></span><span class="time">12-02 00:09</span></div>
+          <div class="mail"><span class="read-dot"></span><span class="body"><span class="from">Steam</span> · <span class="subj">蒸汽平台首次登录</span> <span class="state">· 已读</span></span><span class="time">12-01 22:23</span></div>
+          <div class="mail"><span class="read-dot"></span><span class="body"><span class="from">Steam</span> · <span class="subj">您的 Steam 帐户：来自新网页或移动设备的访问</span> <span class="state">· 已读</span></span><span class="time">12-01 22:21</span></div>
+        </div>
+      </section>
+
+      <footer>
+        数据来源为 2026-12-02 11:11 的真实查询（cron.list / artifact.list / tracking.list / 文件系统 / GitHub status / Outlook list / Gmail status），下次需要最新数据时在聊天里说一声刷新。
+      </footer>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        /* ---------- Skill data (snapshot 2026-12-02 11:11) ---------- */
+        var SYS_SKILLS = ["advertising-campaigns","business-finance","custom-connector-setup","customer-outreach","device-data","documents","email-management","event-tickets","file-hosting","financial-planning","fitness-tracking","flight-booking","flight-tracking","forget","form-design","generate_podcast","goals","groceries","health-review","home-control","home-search","hotel-booking","image-search","knowledge-organization","live-page-checks","marketplaces","media-library","meeting-follow-up","messaging","mortgage-comparison","muse-early-access","muse-feedback","muse_db","music-discovery","place-discovery","proactive-work","remember-products","restaurant-reservations","scheduling","self-awareness","share-ideas","shopping","smb-product-shots","social-content-performance","social-publishing","spoken-audio","store-operations","style-tryon","subscription-status","task-management","transcribe-recordings","translation","trip-planning","trip-transport","wearables-comms","wide-research","workout-planning"];
+        var CUSTOM_SKILLS = ["ad-library-teardown","afk","audience-research","better-accessibility","better-colors","better-interface","better-layout","better-motion","better-typography","better-ui","better-writing","break","build-design","comment-mining","competitor-social-research","content-repurposing","creator-profile-teardown","deep-research","explain-interface","gemini-frontend-design","influencer-prospecting","interface-review","leonardo-colors","live_page_checks_conflicting_prices","magic-ui","nuwa-skill","outlier-post-finder","product-demand-research","scrapecreators-api","social-listening-brief","social-media-research-unified","state-machine","transcript-intelligence","trend-discovery","ui-ux-pro-max","unified-design","upskill","variant"];
+
+        /* ---------- Skill 中文说明（与标签一一对应） ---------- */
+        var SKILL_DESCS = {
+          "advertising-campaigns": "帮广告主策划和优化 Facebook / Instagram 广告投放，看花费、效果和受众。",
+          "business-finance": "看公司账目、现金流和财务报表，回答经营和财务问题。",
+          "custom-connector-setup": "给 Muse 接一个官方没有的服务，接 API 或 MCP，配好凭证后存成连接器。",
+          "customer-outreach": "帮商家给客户发消息、做触达和跟进。",
+          "device-data": "直接读 Muse 里缓存的手机联系人和日历事件。",
+          "documents": "读、写、改文档、PDF、表格和演示文稿，保留原格式和批注。",
+          "email-management": "查、分类、起草和发送邮件，认准正确的邮箱和收件人。",
+          "event-tickets": "找演出和活动、比票价和座位，帮买票、转票。",
+          "file-hosting": "把文件放到合适的地方并给别人一个能打开的安全链接。",
+          "financial-planning": "做预算、判断一笔消费买不买得起、规划还债。",
+          "fitness-tracking": "看运动、睡眠、恢复和身体指标随时间的变化，对照目标。",
+          "flight-booking": "找机票、比总价和飞行时间，帮订机票。",
+          "flight-tracking": "查航班实时状态、延误、登机口和取消。",
+          "forget": "按用户要求，把指定的信息从记忆及相关副本里清除。",
+          "form-design": "设计要问什么、怎么问的表单，并解读回收的答案。",
+          "generate_podcast": "调研、写稿并制作播客节目或语音简报。",
+          "goals": "帮用户定目标、拆步骤、跟进进度。",
+          "groceries": "买菜和外卖，帮挑店、下单和配送。",
+          "health-review": "整理健康记录和近期变化，准备去看医生时要问的问题。",
+          "home-control": "控制家里的智能设备、查看摄像头记录，确认操作真的生效了。",
+          "home-search": "按预算和地段找房子。",
+          "hotel-booking": "比酒店和民宿的全程总价、位置和房型，帮订房。",
+          "image-search": "按文字在网上找图片和出处。",
+          "knowledge-organization": "整理 Notion、印象笔记、Google 文档等笔记和资料。",
+          "live-page-checks": "查某个商品在某家店的实时价格、库存和有没有货。",
+          "marketplaces": "在 eBay、闲鱼这类二手平台买卖或估价，谈安全交易和付款。",
+          "media-library": "搜用户相册里的照片。",
+          "meeting-follow-up": "把会议记录、录音转成决定、待办和复盘邮件。",
+          "messaging": "用 WhatsApp、Messenger、Slack 等给别人发消息。",
+          "mortgage-comparison": "比不同房贷方案的月供、总利息和条件。",
+          "muse-early-access": "问 Muse 早期体验计划、加入或退出。",
+          "muse-feedback": "把用户对 Muse 的意见和功能请求发给 Muse 团队。",
+          "muse_db": "只读查看 Muse 内部数据库里的记录，排查问题。",
+          "music-discovery": "找歌、推荐音乐、建歌单、在指定设备上播放。",
+          "place-discovery": "找餐厅、咖啡馆、商店、景点等地方，比位置、营业时间和评价。",
+          "proactive-work": "后台主动帮用户做的事，完成后把结果交回来。",
+          "remember-products": "记住用户看中的商品，下次不用重新搜就能再看。",
+          "restaurant-reservations": "找有空位的餐厅并订位、改位、取消。",
+          "scheduling": "跨人、跨日历、跨时区找大家都方便的时间并约会。",
+          "self-awareness": "回答关于 Muse 自己、它知道什么、能看到什么的问题。",
+          "share-ideas": "用户明确要求时，把一个想法发布成可复用的 Muse Idea。",
+          "shopping": "找商品、比价、看评价、帮买东西（不含买菜外卖）。",
+          "smb-product-shots": "把要卖的东西的照片修好看，适合挂到店铺或二手平台。",
+          "social-content-performance": "看社媒帖子的数据表现，总结什么内容有效。",
+          "social-publishing": "在社媒账号上发帖、定时发帖。",
+          "spoken-audio": "把文字读成语音，做语音消息或旁白。",
+          "store-operations": "帮店主管理 Shopify 店铺的商品、库存、订单和顾客。",
+          "style-tryon": "用用户自己的照片试穿衣服、鞋包配饰，挑好再买。",
+          "subscription-status": "查 Muse 订阅、套餐、用量和到期时间。",
+          "task-management": "管用户的待办清单和任务。",
+          "transcribe-recordings": "把录音、视频转成文字，分段处理不断档。",
+          "translation": "翻译，照顾目标语言的地区、受众和用途。",
+          "trip-planning": "规划整趟旅行，机票、住宿、交通、吃饭和活动放进一张行程表。",
+          "trip-transport": "旅行途中的交通，租车、火车、渡轮、打车、接送机。",
+          "wearables-comms": "用手表、手环等设备打电话、发消息。",
+          "wide-research": "一个大调研拆成很多路并行查，最后汇总成一份结果。",
+          "workout-planning": "按目标和身体情况制定训练计划。",
+          "ad-library-teardown": "拆解 Meta / Google / LinkedIn 广告库里的竞品广告，看文案、钩子和转化套路。",
+          "afk": "用户不在时自己推进项目，找改进点并做出来，回来交一份报告。",
+          "audience-research": "研究某个创作者或品牌的受众是谁、画像和喜好。",
+          "better-accessibility": "按 WCAG 标准检查和修无障碍问题（键盘、读屏、对比度等）。",
+          "better-colors": "生成和检查配色方案，测对比度、起色板名字。",
+          "better-interface": "整体评审一个界面的好坏，给出一份排好序的问题报告。",
+          "better-layout": "调布局的分组、对齐、留白和响应式，换尺寸也不乱。",
+          "better-motion": "定动画该怎么动，给出时长、缓动和具体做法。",
+          "better-typography": "调字体、字号、行距和换行，让文字好读。",
+          "better-ui": "打磨界面细节，圆角、阴影、图标状态这些。",
+          "better-writing": "写和改界面上的文案，按钮、提示、报错都说人话。",
+          "break": "把一个组件放在各种极端情况下渲染，压测它会不会崩。",
+          "build-design": "照着 Figma 设计稿或设计图把界面做出来。",
+          "comment-mining": "挖评论区，看用户在夸什么、骂什么、想要什么。",
+          "competitor-social-research": "研究竞品的社媒打法，找爆款和内容缺口。",
+          "content-repurposing": "把一条视频或帖子改写成多平台能用的内容。",
+          "creator-profile-teardown": "拆解一个创作者账号的定位、内容支柱和爆款规律。",
+          "deep-research": "多路并行做深度调研，适合复杂的大问题。",
+          "explain-interface": "解释一个网站或动效是怎么实现的。",
+          "gemini-frontend-design": "设计并做精致的网站和网页应用。",
+          "influencer-prospecting": "找某个领域的达人、博主，适合合作或投放。",
+          "interface-review": "评审一次代码改动有没有把界面改坏。",
+          "leonardo-colors": "用 Adobe Leonardo 生成符合无障碍对比度的配色。",
+          "live_page_checks_conflicting_prices": "同一商品出现两个不同价格时，先当作冲突未解决，去购物车里核实再报价。",
+          "magic-ui": "给 React / Next.js 项目加 Magic UI 动效组件。",
+          "nuwa-skill": "女娲 · Skill 造人术，组合和生成新的 Skill。",
+          "outlier-post-finder": "找比平时表现好很多的爆款帖，分析它为什么爆。",
+          "product-demand-research": "验证一个产品想法有没有人要，挖痛点和需求。",
+          "scrapecreators-api": "用 ScrapeCreators 接口取社媒公开数据做调研。",
+          "social-listening-brief": "出一份舆情简报，看大家在网上怎么议论某个品牌或话题。",
+          "social-media-research-unified": "社媒调研统一技能，做账号前先把对手研究透。",
+          "state-machine": "把一个组件的每种状态都渲染出来，方便逐个打磨。",
+          "transcript-intelligence": "分析视频和直播的文字稿，提炼钩子、结构和可复用的内容。",
+          "trend-discovery": "发现某个领域的热门话题、标签、声音和格式。",
+          "ui-ux-pro-max": "UI/UX 设计智能，设计、评审或修界面都用它。",
+          "unified-design": "由 19 个设计类 Skill 合并成的统一设计技能，一次评审全覆盖。",
+          "upskill": "研究一个项目和过往记录，提议哪些 Skill、自动化最能省时间。",
+          "variant": "给一个组件做多个版本，方便对比挑选。"
+        };
+
+        /* ---------- Skill 标签展开（模式 b + h） ----------
+           被点标签自身 FLIP 变形为说明面板：先量旧矩形，切到目标状态后量
+           新矩形（从不直接动画 height:auto），逐帧用 transform 把面板盒从
+           旧矩形插值到新矩形；内层反向缩放抵消盒子的缩放，文字不失真；
+           标签文字保持同一行、只做字号缩放（不复制节点、不交叉淡化）；
+           说明文字在展开过半后才淡入。展开时下方标签与后续卡片用 FLIP
+           平移腾位（模式 h），不瞬间跳位。关闭沿原路缩回同一张标签且
+           更快。动画中途再点，从当前帧的视觉矩形接管。只用 transform
+           与 opacity。 */
+        var reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+        function prefersReducedMotion() { return reducedMotionQuery.matches; }
+        var skillEase = makeBezier(0.32, 0.72, 0, 1);
+
+        var expandedChip = null;
+        var skillFlight = null;
+        var skillAnims = [];
+
+        function skillDuration(opening) {
+          var mobile = window.matchMedia("(max-width: 760px)").matches;
+          if (opening) return mobile ? 430 : 280; /* 手机 350–500ms，桌面 230–330ms */
+          return mobile ? 300 : 195;              /* 关闭更短 */
+        }
+
+        function resetSkillDesc(chip) {
+          var d = chip._desc;
+          if (!d) return;
+          d.style.display = ""; d.style.position = ""; d.style.left = "";
+          d.style.top = ""; d.style.width = ""; d.style.marginTop = ""; d.style.opacity = "";
+        }
+        function clearSkillTransforms(chip) {
+          chip.style.transform = ""; chip.style.zIndex = "";
+          chip.style.willChange = ""; chip.style.transition = "";
+          if (chip._inner) chip._inner.style.transform = "";
+          if (chip._name) chip._name.style.transform = "";
+        }
+        function stopSkillFx() {
+          if (skillFlight) {
+            cancelAnimationFrame(skillFlight.raf);
+            var c = skillFlight.chip;
+            skillFlight = null;
+            clearSkillTransforms(c);
+            resetSkillDesc(c);
+          }
+          skillAnims.forEach(function (a) { try { a.cancel(); } catch (e) {} });
+          skillAnims = [];
+        }
+
+        /* 腾位的元素：同组其余可见标签 + 本卡片之后的卡片 */
+        function skillMovers(chip) {
+          var list = [];
+          var wrap = chip.parentNode;
+          wrap.querySelectorAll(".skill").forEach(function (c) {
+            if (c !== chip && !c.hidden) list.push(c);
+          });
+          var card = wrap.parentNode;
+          var n = card ? card.nextElementSibling : null;
+          while (n) {
+            if (n.classList && n.classList.contains("card")) list.push(n);
+            n = n.nextElementSibling;
+          }
+          return list;
+        }
+
+        function flipSkill(chip, opening) {
+          var dur = skillDuration(opening);
+          var movers = skillMovers(chip);
+          /* First：当前视觉矩形（动画中途接管时即当前帧位置） */
+          var chipFirst = chip.getBoundingClientRect();
+          var nameFirst = chip._name.getBoundingClientRect();
+          var moverFirsts = movers.map(function (m) { return m.getBoundingClientRect(); });
+          var descW = chip._desc.offsetWidth;
+          stopSkillFx();
+          clearSkillTransforms(chip);
+          resetSkillDesc(chip);
+          chip.style.transition = "none";
+          /* Last：切到目标状态后量真实落位，FLIP 只负责两态之间的过渡 */
+          chip.classList.toggle("expanded", opening);
+          chip.setAttribute("aria-expanded", opening ? "true" : "false");
+          if (!opening) {
+            /* 收起时让说明脱离排版、保持展开时的宽度，随面板一起缩回并先淡出 */
+            var d = chip._desc;
+            d.style.display = "block";
+            d.style.position = "absolute";
+            d.style.left = "0";
+            d.style.top = "100%";
+            d.style.width = descW + "px";
+            d.style.marginTop = "3px";
+          }
+          var chipLast = chip.getBoundingClientRect();
+          var nameLast = chip._name.getBoundingClientRect();
+          var innerLast = chip._inner.getBoundingClientRect();
+          var moverLasts = movers.map(function (m) { return m.getBoundingClientRect(); });
+
+          /* 下方标签平移腾位（模式 h）：与主变形同曲线、同时长 */
+          movers.forEach(function (m, i) {
+            var dx = moverFirsts[i].left - moverLasts[i].left;
+            var dy = moverFirsts[i].top - moverLasts[i].top;
+            if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) {
+              skillAnims.push(m.animate(
+                [{ transform: "translate3d(" + dx + "px," + dy + "px,0)" }, { transform: "translate3d(0px,0px,0)" }],
+                { duration: dur, easing: "cubic-bezier(.32,.72,0,1)" }
+              ));
+            }
+          });
+
+          var nameRatio = nameLast.height > 0 ? nameFirst.height / nameLast.height : 1;
+          var i0x = innerLast.left - chipLast.left, i0y = innerLast.top - chipLast.top;
+          var n0x = nameLast.left - chipLast.left, n0y = nameLast.top - chipLast.top;
+          chip.style.zIndex = "6";
+          chip.style.willChange = "transform";
+          var start = performance.now();
+          var flight = { chip: chip, raf: 0 };
+          skillFlight = flight;
+          var frame = function (now) {
+            if (skillFlight !== flight) return;
+            var p = Math.min(1, (now - start) / dur);
+            var e = skillEase(p);
+            var L = chipFirst.left + (chipLast.left - chipFirst.left) * e;
+            var T = chipFirst.top + (chipLast.top - chipFirst.top) * e;
+            var W = chipFirst.width + (chipLast.width - chipFirst.width) * e;
+            var H = chipFirst.height + (chipLast.height - chipFirst.height) * e;
+            var sx = W / chipLast.width, sy = H / chipLast.height;
+            chip.style.transform = "translate3d(" + (L - chipLast.left) + "px," + (T - chipLast.top) + "px,0) scale(" + sx + "," + sy + ")";
+            /* 内层反向缩放：内容不失真，标题锚点沿旧位置 → 新位置插值 */
+            var dX = nameFirst.left + (nameLast.left - nameFirst.left) * e;
+            var dY = nameFirst.top + (nameLast.top - nameFirst.top) * e;
+            var ax = (dX - L) / sx - i0x - (n0x - i0x) / sx;
+            var ay = (dY - T) / sy - i0y - (n0y - i0y) / sy;
+            chip._inner.style.transform = "translate3d(" + ax + "px," + ay + "px,0) scale(" + (1 / sx) + "," + (1 / sy) + ")";
+            /* 标签文字在同一行内做字号缩放 */
+            chip._name.style.transform = "scale(" + (nameRatio + (1 - nameRatio) * e) + ")";
+            /* 说明文字：展开过半（>55%）才淡入；收起时在前段淡出 */
+            if (opening) {
+              chip._desc.style.opacity = String(Math.max(0, Math.min(1, (e - 0.55) / 0.45)));
+            } else {
+              chip._desc.style.opacity = String(Math.max(0, Math.min(1, 1 - e / 0.35)));
+            }
+            if (p < 1) { flight.raf = requestAnimationFrame(frame); }
+            else {
+              skillFlight = null;
+              clearSkillTransforms(chip);
+              resetSkillDesc(chip);
+            }
+          };
+          flight.raf = requestAnimationFrame(frame);
+        }
+
+        function setSkillImmediate(chip, opening) {
+          stopSkillFx();
+          clearSkillTransforms(chip);
+          resetSkillDesc(chip);
+          chip.classList.toggle("expanded", opening);
+          chip.setAttribute("aria-expanded", opening ? "true" : "false");
+          if (opening) {
+            /* 减弱动态时只保留约 150ms 的淡入淡出，不做位移与缩放 */
+            skillAnims.push(chip._desc.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: "ease-out" }));
+          }
+        }
+
+        function collapseSkill(returnFocus, instant) {
+          var chip = expandedChip;
+          if (!chip) return;
+          expandedChip = null;
+          if (instant || prefersReducedMotion()) setSkillImmediate(chip, false);
+          else flipSkill(chip, false);
+          /* Closing returns focus to the element that opened the panel. */
+          if (returnFocus) chip.focus({ preventScroll: true });
+        }
+
+        function toggleSkill(chip) {
+          if (expandedChip === chip) { collapseSkill(true); return; }
+          if (expandedChip) {
+            var old = expandedChip;
+            expandedChip = null;
+            setSkillImmediate(old, false);
+          }
+          expandedChip = chip;
+          if (prefersReducedMotion()) setSkillImmediate(chip, true);
+          else flipSkill(chip, true);
+          /* The chip itself is now the panel; focus stays on it, and
+             closing returns focus to the same chip. */
+          chip.focus({ preventScroll: true });
+        }
+
+        function fillSkills(el, names) {
+          names.forEach(function (n) {
+            var s = document.createElement("button");
+            s.type = "button";
+            s.className = "skill";
+            s.setAttribute("data-name", n.toLowerCase());
+            s.setAttribute("aria-expanded", "false");
+            var inner = document.createElement("span");
+            inner.className = "sk-inner";
+            var nm = document.createElement("span");
+            nm.className = "sk-name";
+            nm.textContent = n;
+            var ds = document.createElement("span");
+            ds.className = "sk-desc";
+            ds.textContent = SKILL_DESCS[n] || "";
+            inner.appendChild(nm);
+            inner.appendChild(ds);
+            s.appendChild(inner);
+            s._inner = inner; s._name = nm; s._desc = ds;
+            s.addEventListener("click", function () { toggleSkill(s); });
+            el.appendChild(s);
+          });
+        }
+        var sysEl = document.getElementById("sysSkills");
+        var customEl = document.getElementById("customSkills");
+        fillSkills(sysEl, SYS_SKILLS);
+        fillSkills(customEl, CUSTOM_SKILLS);
+
+        var skillCount = document.getElementById("skillCount");
+        function updateSkillCount(shown) {
+          skillCount.textContent = "显示 " + shown + " / 95 个 Skill";
+        }
+        updateSkillCount(95);
+
+        /* ---------- 搜索/筛选结果列表（模式 d + h） ----------
+           输入时：匹配项用 FLIP 从当前视觉位置滑向结果列表的新落位；不匹配
+           项在总进度前 30% 内淡出（先脱离排版、停在原地淡出，再隐藏，不
+           先消失再重现）；新出现的项在位移过半后淡入。换行/网格重排时，
+           跨行元素先沿原行滑到行末（下移）或行首（上移），再绕到目标行的
+           行首（或行末）进入，全程只沿行方向与竖直方向走，禁止斜穿网格。
+           同屏位移用 ease-in-out，交错 30ms。只用 transform 与 opacity。
+           动画中途再次输入时，先量当前帧的视觉矩形与不透明度再接管，不等
+           动画结束、不锁输入。减弱动态时不做位移，只保留约 150ms 淡入淡出。 */
+        function clearFilterFx(it) {
+          it.style.transform = ""; it.style.opacity = ""; it.style.zIndex = "";
+          it.style.willChange = ""; it.style.position = ""; it.style.left = "";
+          it.style.top = ""; it.style.width = "";
+        }
+        function runSearchFilter(groups) {
+          var reduced = prefersReducedMotion();
+          var mobile = window.matchMedia("(max-width: 760px)").matches;
+          var dur = reduced ? 150 : (mobile ? 450 : 300); /* 桌面为手机端的 2/3 */
+          /* Phase 1 — 量全部组里当前可见项的视觉矩形（动画中途即当前帧） */
+          var firsts = new Map();
+          groups.forEach(function (g) {
+            g.items.forEach(function (it) {
+              if (!it.hidden || it._leaving) {
+                var r = it.getBoundingClientRect();
+                var op = parseFloat(window.getComputedStyle(it).opacity);
+                firsts.set(it, { rect: r, opacity: isNaN(op) ? 1 : op });
+              }
+            });
+          });
+          groups.forEach(function (g) {
+            g.items.forEach(function (it) {
+              it._fgen = (it._fgen || 0) + 1;
+              it.getAnimations().forEach(function (a) { a.cancel(); });
+              clearFilterFx(it);
+              it._leaving = false;
+            });
+          });
+          /* Phase 2 — 落最终排版；离场项脱离排版、停在原视觉位置等待淡出 */
+          groups.forEach(function (g) {
+            var cRect = g.container.getBoundingClientRect();
+            var cs = window.getComputedStyle(g.container);
+            var bL = parseFloat(cs.borderLeftWidth) || 0, bT = parseFloat(cs.borderTopWidth) || 0;
+            g._contentLeft = cRect.left + bL + (parseFloat(cs.paddingLeft) || 0);
+            g._contentRight = cRect.right - (parseFloat(cs.borderRightWidth) || 0) - (parseFloat(cs.paddingRight) || 0);
+            g._staying = []; g._entering = []; g._leavingList = [];
+            g.items.forEach(function (it) {
+              var f = firsts.get(it);
+              if (g.isMatch(it)) {
+                it.hidden = false;
+                if (f) g._staying.push(it); else g._entering.push(it);
+              } else if (f) {
+                it._leaving = true;
+                it.style.position = "absolute";
+                it.style.left = (f.rect.left - cRect.left - bL) + "px";
+                it.style.top = (f.rect.top - cRect.top - bT) + "px";
+                it.style.width = f.rect.width + "px";
+                it.style.zIndex = "4";
+                g._leavingList.push(it);
+              } else {
+                it.hidden = true;
+              }
+            });
+          });
+          /* Phase 3 — 离场在前 30% 内淡出；留场 FLIP 滑向新落位；新项过半淡入 */
+          groups.forEach(function (g) {
+            g._leavingList.forEach(function (it) {
+              var f = firsts.get(it);
+              var gen = it._fgen;
+              var an = it.animate(
+                [{ opacity: f.opacity }, { opacity: 0 }],
+                { duration: reduced ? 150 : dur * 0.3, easing: "ease-in-out", fill: "forwards" }
+              );
+              var done = function () {
+                if (it._fgen !== gen || !it._leaving) return;
+                it._leaving = false;
+                it.hidden = true;
+                clearFilterFx(it);
+              };
+              an.onfinish = done; an.oncancel = done;
+            });
+            var order = 0;
+            g._staying.forEach(function (it) {
+              var delay = Math.min(order * 30, 240); order++;
+              if (reduced) return;
+              var f = firsts.get(it);
+              var last = it.getBoundingClientRect();
+              var dx = f.rect.left - last.left, dy = f.rect.top - last.top;
+              if (Math.abs(dx) < 1 && Math.abs(dy) < 1 && f.opacity >= 0.99) return;
+              var frames;
+              if (Math.abs(dy) <= 4) {
+                /* 同一行内：直接水平滑向新落位 */
+                frames = [
+                  { transform: "translate3d(" + dx + "px," + dy + "px,0)", opacity: f.opacity },
+                  { transform: "translate3d(0px,0px,0)", opacity: 1 }
+                ];
+              } else {
+                /* 跨行：先沿原行滑到行末/行首离开，再从目标行行首/行末进入。
+                   离行帧与入行帧落在同一 offset（0.5），换行在一帧内跳转完成，
+                   不出现 x、y 同时插值的斜穿段。 */
+                var down = last.top > f.rect.top;
+                var exitAbs = down ? g._contentRight - last.width : g._contentLeft;
+                var enterAbs = down ? g._contentLeft : g._contentRight - last.width;
+                frames = [
+                  { transform: "translate3d(" + dx + "px," + dy + "px,0)", opacity: f.opacity, offset: 0 },
+                  { transform: "translate3d(" + (exitAbs - last.left) + "px," + dy + "px,0)", offset: 0.5 },
+                  { transform: "translate3d(" + (enterAbs - last.left) + "px,0px,0)", offset: 0.5 },
+                  { transform: "translate3d(0px,0px,0)", opacity: 1, offset: 1 }
+                ];
+              }
+              it.style.zIndex = "5";
+              it.style.willChange = "transform";
+              var an = it.animate(frames, { duration: dur, delay: delay, easing: "ease-in-out", fill: "backwards" });
+              an.onfinish = function () { it.style.zIndex = ""; it.style.willChange = ""; };
+            });
+            g._entering.forEach(function (it) {
+              var delay = reduced ? 0 : dur * 0.5 + Math.min(order * 30, 240); order++;
+              it.animate([{ opacity: 0 }, { opacity: 1 }],
+                { duration: reduced ? 150 : dur * 0.5, delay: delay, easing: "ease-in-out", fill: "backwards" });
+            });
+          });
+        }
+
+        document.getElementById("skillSearch").addEventListener("input", function (e) {
+          collapseSkill(false, true);
+          var q = e.target.value.trim().toLowerCase();
+          var shown = 0;
+          var groups = [];
+          [[sysEl, "sysEmpty"], [customEl, "customEmpty"]].forEach(function (pair) {
+            var items = Array.prototype.slice.call(pair[0].querySelectorAll(".skill"));
+            var groupShown = 0;
+            items.forEach(function (chip) {
+              if (!q || chip.getAttribute("data-name").indexOf(q) !== -1) groupShown++;
+            });
+            shown += groupShown;
+            document.getElementById(pair[1]).classList.toggle("show", groupShown === 0);
+            groups.push({
+              container: pair[0],
+              items: items,
+              isMatch: function (chip) { return !q || chip.getAttribute("data-name").indexOf(q) !== -1; }
+            });
+          });
+          runSearchFilter(groups);
+          updateSkillCount(shown);
+        });
+
+        /* ---------- Projects ---------- */
+        var PROJECTS = [
+          { t: "ZnCo nanowire ZIF research", s: "重做批今天 13:30 取出。" },
+          { t: "Lab sample 16-hour reaction and pickup", s: "13:30 取出，13:00 有提醒。" },
+          { t: "Light strip and monitor light purchase", s: "灯带补贴今天 24:00 截止：暖弈 48.1 元 vs 仕先 219 元，合计 252.1 元待决定。" },
+          { t: "Dedicated VPS network environment", s: "等你提供 VPS 地址和接入信息，再测 SSH / 代理。" },
+          { t: "einwent Instagram photo archive", s: "476 张照片已下载完，134 MB 待你下载上传。" },
+          { t: "Requested Muse skill installs", s: "3 个编程技能包已存好待用。" },
+          { t: "Scrapling sandbox installation", s: "等你决定是否重建沙盒。" },
+          { t: "FreeToken-Bots installation", s: "等 OpenRouter 注册。" },
+          { t: "上海附近周末 AI 线下活动", s: "今早新增 4 场，DOAI 报名已截止，其余 3 场可去。" },
+          { t: "A-share money system", s: "12-01 收盘：华为算力兑现、影视院线证伪，下次刷新 12-02 16:30。" },
+          { t: "Personal space redesign", s: "10:29 备份已推，无变化。" },
+          { t: "GitHub repository reorganization", s: "6 个新仓库 22 个文件已推完并验证通过，等 Grok 反馈再清理。" }
+        ];
+        var projGrid = document.getElementById("projGrid");
+        PROJECTS.forEach(function (p) {
+          var d = document.createElement("div");
+          d.className = "proj";
+          d.setAttribute("data-text", (p.t + " " + p.s).toLowerCase());
+          var t = document.createElement("div");
+          t.className = "t";
+          t.textContent = p.t;
+          var s = document.createElement("div");
+          s.className = "s";
+          s.textContent = p.s;
+          d.appendChild(t);
+          d.appendChild(s);
+          projGrid.appendChild(d);
+        });
+        var projCount = document.getElementById("projCount");
+        function updateProjCount(shown) {
+          projCount.textContent = "显示 " + shown + " / 12 个项目";
+        }
+        updateProjCount(12);
+        document.getElementById("projSearch").addEventListener("input", function (e) {
+          var q = e.target.value.trim().toLowerCase();
+          var items = Array.prototype.slice.call(projGrid.querySelectorAll(".proj"));
+          var shown = 0;
+          items.forEach(function (card) {
+            if (!q || card.getAttribute("data-text").indexOf(q) !== -1) shown++;
+          });
+          document.getElementById("projEmpty").classList.toggle("show", shown === 0);
+          runSearchFilter([{
+            container: projGrid,
+            items: items,
+            isMatch: function (card) { return !q || card.getAttribute("data-text").indexOf(q) !== -1; }
+          }]);
+          updateProjCount(shown);
+        });
+
+        /* ---------- Section filter: shared capsule (g) + staged sections (d) ----------
+           One capsule element serves all 10 chips. Its leading edge runs the
+           easing curve first, the trailing edge follows ~15% later, so it
+           stretches in flight and squashes ~15% in height at full stretch,
+           then lands exactly on the target chip. Sections being filtered out
+           fade within the first ~32% of the flight; sections coming in enter
+           from the chip's side and fade in after ~50%; sections that stay
+           FLIP from their old position to the new one. Transform + opacity
+           only, and the page is never scrolled back to the top. */
+        var chipsBar = document.getElementById("filterChips");
+        var capsuleEl = document.getElementById("filterCapsule");
+        var chips = Array.prototype.slice.call(document.querySelectorAll("#filterChips .fchip"));
+        var sections = Array.prototype.slice.call(document.querySelectorAll("section[data-section]"));
+        var activeFilter = "all";
+        var activeChipIndex = 0;
+        var lastFilterTrigger = null;
+
+        /* cubic-bezier(.32,.72,0,1), evaluated numerically for the rAF loop */
+        function makeBezier(x1, y1, x2, y2) {
+          return function (x) {
+            if (x <= 0) return 0;
+            if (x >= 1) return 1;
+            var t = x;
+            for (var i = 0; i < 5; i++) {
+              var u = 1 - t;
+              var cx = 3 * u * u * t * x1 + 3 * u * t * t * x2 + t * t * t;
+              var dx = 3 * u * u * x1 + 6 * u * t * (x2 - x1) + 3 * t * t * (1 - x2);
+              if (Math.abs(cx - x) < 1e-4 || dx === 0) break;
+              t -= (cx - x) / dx;
+              if (t < 0) t = 0; else if (t > 1) t = 1;
+            }
+            var v = 1 - t;
+            return 3 * v * v * t * y1 + 3 * v * t * t * y2 + t * t * t;
+          };
+        }
+        var easeMain = makeBezier(0.32, 0.72, 0, 1);
+        var EASE_CSS = "cubic-bezier(.32,.72,0,1)";
+
+        /* Capsule flight: 400–450ms on phone widths, ~2/3 of that on desktop */
+        function filterDuration() {
+          return window.matchMedia("(max-width: 760px)").matches ? 425 : 285;
+        }
+
+        /* ----- capsule geometry, in chip-bar content coordinates ----- */
+        var capCur = null;  /* last rendered {left, right} — a new flight takes over from here */
+        var capAnim = null; /* running flight */
+        var capTop = 0;
+
+        function chipRect(chip) {
+          return { left: chip.offsetLeft, right: chip.offsetLeft + chip.offsetWidth, top: chip.offsetTop, h: chip.offsetHeight };
+        }
+        function renderCapsule(left, right, squashY) {
+          var w = capsuleEl._baseW || (right - left);
+          capsuleEl.style.transform = "translate3d(" + left + "px," + capTop + "px,0) scale(" + ((right - left) / w) + "," + squashY + ")";
+          capCur = { left: left, right: right };
+        }
+        function sizeCapsuleTo(chip) {
+          var r = chipRect(chip);
+          capTop = r.top;
+          capsuleEl.style.height = r.h + "px";
+          capsuleEl.style.width = (r.right - r.left) + "px";
+          capsuleEl._baseW = r.right - r.left;
+          return r;
+        }
+        function landCapsule(chip) {
+          if (capAnim) { cancelAnimationFrame(capAnim.raf); capAnim = null; }
+          var r = sizeCapsuleTo(chip);
+          renderCapsule(r.left, r.right, 1);
+        }
+        function flyCapsule(chip, dur) {
+          var r = sizeCapsuleTo(chip);
+          if (!capCur) { renderCapsule(r.left, r.right, 1); return; }
+          var fromL = capCur.left, fromR = capCur.right;
+          if (capAnim) { cancelAnimationFrame(capAnim.raf); capAnim = null; }
+          if (Math.abs(fromL - r.left) < 0.5 && Math.abs(fromR - r.right) < 0.5) { renderCapsule(r.left, r.right, 1); return; }
+          capAnim = {
+            fromL: fromL, fromR: fromR, toL: r.left, toR: r.right,
+            dir: (r.left + r.right) >= (fromL + fromR) ? 1 : -1,
+            start: performance.now(), dur: dur, raf: 0
+          };
+          var step = function (now) {
+            var a = capAnim;
+            if (!a) return;
+            var p = Math.min(1, (now - a.start) / a.dur);
+            /* Leading edge completes the curve over the first 85% of the
+               flight; the trailing edge holds for ~15% before following. */
+            var lead = easeMain(Math.min(1, p / 0.85));
+            var trail = easeMain(Math.max(0, (p - 0.15) / 0.85));
+            var left, right;
+            if (a.dir >= 0) {
+              right = a.fromR + (a.toR - a.fromR) * lead;
+              left = a.fromL + (a.toL - a.fromL) * trail;
+            } else {
+              left = a.fromL + (a.toL - a.fromL) * lead;
+              right = a.fromR + (a.toR - a.fromR) * trail;
+            }
+            /* Height squash peaks (~15%) mid-flight, at maximum stretch. */
+            renderCapsule(left, right, 1 - 0.15 * Math.sin(Math.PI * p));
+            if (p < 1) { a.raf = requestAnimationFrame(step); }
+            else { capAnim = null; renderCapsule(a.toL, a.toR, 1); }
+          };
+          capAnim.raf = requestAnimationFrame(step);
+        }
+
+        /* ----- staged section transition, timed against the capsule flight ----- */
+        var secAnims = [];
+        var secTimers = [];
+        function clearSecFx() {
+          secAnims.forEach(function (a) { try { a.cancel(); } catch (e) {} });
+          secAnims = [];
+          secTimers.forEach(function (t) { clearTimeout(t); });
+          secTimers = [];
+          sections.forEach(function (sec) { sec.style.opacity = ""; sec.style.transform = ""; });
+        }
+        function later(fn, ms) { secTimers.push(setTimeout(fn, ms)); }
+
+        function focusSectionHeading(f) {
+          if (f === "all") return;
+          var heading = document.querySelector('section[data-section="' + f + '"] .sec-head h2');
+          if (heading) heading.focus({ preventScroll: true });
+        }
+
+        function transitionSections(f, dir, dur) {
+          clearSecFx();
+          var outgoing = [], incoming = [], kept = [];
+          sections.forEach(function (sec) {
+            var show = f === "all" || sec.getAttribute("data-section") === f;
+            if (show && sec.hidden) incoming.push(sec);
+            else if (!show && !sec.hidden) outgoing.push(sec);
+            else if (show) kept.push(sec);
+          });
+          if (prefersReducedMotion()) {
+            /* Reduced motion: plain state switch + ~150ms opacity fade only. */
+            outgoing.forEach(function (sec) { sec.hidden = true; stopBarsIn(sec); });
+            incoming.forEach(function (sec) {
+              sec.hidden = false;
+              secAnims.push(sec.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: "ease-out" }));
+              animateBarsIn(sec);
+            });
+            focusSectionHeading(f);
+            return;
+          }
+          var keptTops = kept.map(function (sec) { return sec.getBoundingClientRect().top; });
+          /* Outgoing content is gone within the first ~32% of the flight. */
+          outgoing.forEach(function (sec) {
+            secAnims.push(sec.animate([{ opacity: 1 }, { opacity: 0 }], { duration: dur * 0.32, easing: EASE_CSS, fill: "forwards" }));
+          });
+          later(function () {
+            outgoing.forEach(function (sec) { sec.hidden = true; stopBarsIn(sec); });
+            incoming.forEach(function (sec) {
+              sec.hidden = false;
+              sec.style.opacity = "0";
+              sec.style.transform = "translateX(" + (dir * 26) + "px)";
+            });
+            /* Kept sections glide from their old spot to the new layout. */
+            kept.forEach(function (sec, i) {
+              var dy = keptTops[i] - sec.getBoundingClientRect().top;
+              if (Math.abs(dy) > 1) {
+                secAnims.push(sec.animate(
+                  [{ transform: "translateY(" + dy + "px)" }, { transform: "translateY(0px)" }],
+                  { duration: dur * 0.68, easing: EASE_CSS }
+                ));
+              }
+            });
+            focusSectionHeading(f);
+          }, dur * 0.32);
+          /* Incoming content fades in only once the flight is ~50% done. */
+          later(function () {
+            incoming.forEach(function (sec) {
+              sec.style.opacity = "";
+              sec.style.transform = "";
+              var an = sec.animate(
+                [{ opacity: 0, transform: "translateX(" + (dir * 26) + "px)" }, { opacity: 1, transform: "translateX(0px)" }],
+                { duration: dur * 0.5, easing: EASE_CSS }
+              );
+              an.onfinish = function () { sec.style.opacity = ""; sec.style.transform = ""; };
+              secAnims.push(an);
+              /* 数据条随区块一起打开：从 0 生长到目标值（第 10 条，模式 e） */
+              animateBarsIn(sec);
+            });
+          }, dur * 0.5);
+        }
+
+        var selTimer = null;
+        function setSel(chip) {
+          chips.forEach(function (c) { c.classList.toggle("sel", c === chip); });
+        }
+
+        function selectFilter(f, chip, idx, focusBackTo) {
+          var dur = filterDuration();
+          var reduced = prefersReducedMotion();
+          chips.forEach(function (c) { c.setAttribute("aria-pressed", c === chip ? "true" : "false"); });
+          if (selTimer) { clearTimeout(selTimer); selTimer = null; }
+          if (reduced) {
+            landCapsule(chip);
+            setSel(chip);
+          } else {
+            flyCapsule(chip, dur);
+            /* The label turns white once the capsule mostly covers its chip. */
+            selTimer = setTimeout(function () { setSel(chip); }, dur * 0.5);
+          }
+          var dir = idx >= activeChipIndex ? 1 : -1;
+          var changed = f !== activeFilter;
+          activeFilter = f;
+          activeChipIndex = idx;
+          if (changed) transitionSections(f, dir, dur);
+          /* Keep the active chip visible inside the single-row scroller;
+             no smooth scrolling when the user prefers reduced motion.
+             The page itself is left where it is — no jump back to the top. */
+          var target = chip.offsetLeft - (chipsBar.clientWidth - chip.offsetWidth) / 2;
+          chipsBar.scrollTo({ left: Math.max(0, target), behavior: reduced ? "auto" : "smooth" });
+          if (focusBackTo) focusBackTo.focus();
+        }
+
+        chips.forEach(function (chip, idx) {
+          chip.addEventListener("click", function () {
+            var f = chip.getAttribute("data-filter");
+            if (f !== "all") lastFilterTrigger = chip;
+            selectFilter(f, chip, idx, null);
+          });
+        });
+
+        function closeFilterToAll() {
+          var allChip = chips[0];
+          if (!allChip) return;
+          var backTo = lastFilterTrigger;
+          lastFilterTrigger = null;
+          /* Closing returns focus to the chip that opened the filtered state. */
+          selectFilter("all", allChip, 0, backTo);
+        }
+
+        /* Park the capsule under the initially active chip. Resizing or a
+           breakpoint change re-parks it instantly — those are not transitions. */
+        chipsBar.classList.add("capsule-on");
+        setSel(chips[0]);
+        landCapsule(chips[0]);
+        window.addEventListener("resize", function () { landCapsule(chips[activeChipIndex]); });
+        window.addEventListener("load", function () { if (!capAnim) landCapsule(chips[activeChipIndex]); });
+
+        /* ---------- Esc closes the open state, focus returns to its trigger ---------- */
+        document.addEventListener("keydown", function (e) {
+          if (e.key !== "Escape" && e.key !== "Esc") return;
+          if (expandedChip) { collapseSkill(true); return; }
+          if (activeFilter !== "all") closeFilterToAll();
+        });
+
+        /* ---------- 数据条与数字（第 10 条，模式 e） ----------
+           记忆「每日流水」条形图与系统文件「磁盘用量」条在打开时生长：
+           同一条形元素从 0 宽长到它自己的目标宽，旁边的数字在同一个
+           元素里按相同进度比例涨到终值——不重绘、不替换节点。时长
+           450ms（350–500ms 区间内），ease-in-out；只动条形自身的
+           width 与数字文本，不触发布局重排。页面打开时播一次，之后
+           每次区块经筛选从隐藏切回可见时再播；动画中途区块被切走，
+           先把条与数字落回终值，下次打开从 0 重新生长。减弱动态时
+           不做生长，数值直接落位，只保留约 150ms 的淡入。 */
+        var barGroups = [];
+        document.querySelectorAll(".bar-row, .disk").forEach(function (row) {
+          var fill = row.querySelector(".bar-fill, .fill");
+          if (!fill) return;
+          var nums = Array.prototype.slice.call(row.querySelectorAll(".count-num")).map(function (n) {
+            return {
+              el: n,
+              val: parseFloat(n.getAttribute("data-val")) || 0,
+              dec: parseInt(n.getAttribute("data-dec"), 10) || 0,
+              finalText: n.textContent
+            };
+          });
+          barGroups.push({
+            sec: row.closest("section"),
+            fill: fill,
+            target: parseFloat(fill.style.width) || 0,
+            finalCss: fill.style.width,
+            nums: nums
+          });
+        });
+        var easeInOutBar = makeBezier(0.42, 0, 0.58, 1); /* ease-in-out */
+        var BAR_DUR = 450;
+
+        function setBarGroup(g, e) {
+          g.fill.style.width = (g.target * e) + "%";
+          g.nums.forEach(function (n) {
+            var v = n.val * e;
+            n.el.textContent = n.dec > 0 ? v.toFixed(n.dec) : String(Math.round(v));
+          });
+        }
+        function finalizeBarGroup(g) {
+          g.fill.style.width = g.finalCss;
+          g.nums.forEach(function (n) { n.el.textContent = n.finalText; });
+        }
+        function stopBarsIn(sec) {
+          if (!sec) return;
+          if (sec._barRaf) { cancelAnimationFrame(sec._barRaf); sec._barRaf = 0; }
+          barGroups.forEach(function (g) { if (g.sec === sec) finalizeBarGroup(g); });
+        }
+        function animateBarsIn(sec) {
+          if (!sec) return;
+          var groups = barGroups.filter(function (g) { return g.sec === sec; });
+          if (!groups.length) return;
+          if (sec._barRaf) { cancelAnimationFrame(sec._barRaf); sec._barRaf = 0; }
+          if (prefersReducedMotion()) {
+            groups.forEach(function (g) {
+              finalizeBarGroup(g);
+              g.fill.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: "ease-out" });
+              g.nums.forEach(function (n) {
+                n.el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: "ease-out" });
+              });
+            });
+            return;
+          }
+          groups.forEach(function (g) { setBarGroup(g, 0); });
+          var start = performance.now();
+          var step = function (now) {
+            var p = Math.min(1, (now - start) / BAR_DUR);
+            var e = easeInOutBar(p);
+            groups.forEach(function (g) { setBarGroup(g, e); });
+            if (p < 1) { sec._barRaf = requestAnimationFrame(step); }
+            else {
+              sec._barRaf = 0;
+              groups.forEach(function (g) { finalizeBarGroup(g); });
+            }
+          };
+          sec._barRaf = requestAnimationFrame(step);
+        }
+        /* 页面打开时，当前可见区块里的数据条先长一遍 */
+        sections.forEach(function (sec) { if (!sec.hidden) animateBarsIn(sec); });
+      })();
+    </script>
+  </body>
+</html>

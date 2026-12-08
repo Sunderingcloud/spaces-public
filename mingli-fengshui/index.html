@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>命理风水 · 八字 / 紫微 / 奇门 / 姻缘 / 风水 — 简化演示版</title>
+<script src="config.js"></script>
+<style>
+*{box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;margin:0;background:#f7f3ea;color:#2b2620;line-height:1.65}
+header{background:#7a1f1f;color:#fff;padding:28px 20px;text-align:center}
+header h1{margin:0;font-size:26px}
+/* Cross-document View Transitions (item 9, mode a): names verified
+   against the live space — 命理风水标题 / 命理风水图标. */
+@view-transition{navigation:auto}
+.vt-space-title{view-transition-name:命理风水标题}
+.vt-space-icon{display:block;font-size:34px;view-transition-name:命理风水图标}
+::view-transition-group(命理风水标题),::view-transition-group(命理风水图标){animation-duration:380ms;animation-timing-function:cubic-bezier(.32,.72,0,1)}
+@media (max-width:760px){::view-transition-group(命理风水标题),::view-transition-group(命理风水图标){animation-duration:560ms}}
+@media (prefers-reduced-motion:reduce){::view-transition-group(*){animation:none}::view-transition-old(*),::view-transition-new(*){animation-duration:.15s}}
+header p{margin:8px 0 0;opacity:.92}
+.wrap{max-width:920px;margin:0 auto;padding:18px 16px 60px}
+.card{background:#fff;border:1px solid #e5dcc8;border-radius:12px;padding:18px;margin:16px 0}
+h2{margin:0 0 10px;font-size:20px;color:#7a1f1f}
+h3{margin:18px 0 8px;font-size:16px}
+label{display:block;margin:10px 0 4px;font-weight:600}
+input,select,textarea{width:100%;padding:10px;border:1px solid #cbbfa5;border-radius:8px;font-size:15px;background:#fffdf7}
+input[type=checkbox],input[type=radio]{width:auto}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:640px){.row{grid-template-columns:1fr}}
+button{background:#7a1f1f;color:#fff;border:0;border-radius:8px;padding:11px 18px;font-size:15px;cursor:pointer;margin:6px 6px 0 0}
+button.secondary{background:#fff;color:#7a1f1f;border:1px solid #7a1f1f}
+button.small{padding:6px 10px;font-size:13px}
+.note{background:#fff8e1;border:1px solid #e6c87a;border-radius:8px;padding:12px;font-size:14px}
+.warn{background:#fdf0ef;border:1px solid #e0a49e;border-radius:8px;padding:12px;font-size:14px}
+.badge{display:inline-block;background:#e8dcc3;color:#5b4326;border-radius:20px;padding:2px 10px;font-size:12px;margin-left:6px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.tabs button{background:#fff;color:#333;border:1px solid #cbbfa5}
+.tabs button.active{background:#7a1f1f;color:#fff;border-color:#7a1f1f}
+.tab{display:none}
+.tab.active{display:block}
+.pillars{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;text-align:center}
+@media(max-width:640px){.pillars{grid-template-columns:repeat(2,1fr)}}
+.pillar{border:1px solid #e5dcc8;border-radius:10px;padding:12px;background:#fffdf7}
+.pillar b{font-size:22px;display:block}
+details{border:1px solid #e5dcc8;border-radius:8px;padding:10px;margin:8px 0;background:#fffdf7}
+summary{cursor:pointer;font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{border:1px solid #e5dcc8;padding:8px;text-align:left}
+th{background:#f7f3ea}
+.muted{color:#777;font-size:13px}
+.score{font-size:38px;font-weight:800;color:#7a1f1f}
+footer{border-top:1px solid #ddd;padding:20px;font-size:13px;color:#666;background:#fff}
+.kv{display:flex;justify-content:space-between;border-bottom:1px dashed #eee;padding:6px 0}
+
+/* ---- 连续过渡改造（依据 ~/workspace/refs/design-transitions.md，以该文件为准） ---- */
+/* 第 9 条（总首页过渡，模式 a）已在文件第 13–20 行落地，名字经核对与 live 一致，此处不再重复声明。 */
+.tabs{position:relative}
+.tab-pill{position:absolute;left:0;top:0;z-index:0;background:#7a1f1f;border-radius:8px;pointer-events:none;transform-origin:left center;will-change:transform;opacity:0}
+.tabs button{position:relative;z-index:1}
+.tabs button.active{background:transparent;border-color:transparent}
+.history-item{will-change:transform}
+.tab h2:focus-visible,[tabindex="-1"]:focus-visible{outline:2px solid #7a1f1f;outline-offset:2px}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.15s !important;transition-duration:.15s !important;transition-property:opacity !important}
+  .tab-pill{display:none}
+  .tabs button.active{background:#7a1f1f;color:#fff;border-color:#7a1f1f}
+  ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation-duration:.15s !important}
+}
+</style>
+</head>
+<body>
+<header>
+<span class="vt-space-icon" aria-hidden="true">盘</span>
+<h1 class="vt-space-title">命理风水 · 综合参考</h1>
+<p>八字 · 紫微 · 奇门单事 · 姻缘 · 风水看宅 · 择日 &nbsp;|&nbsp; 简化演示版，仅供文化娱乐参考</p>
+</header>
+<div class="wrap">
+
+<section class="card" id="caliber">
+<h2>口径声明 <span class="badge">先读这一段，再看结果</span></h2>
+<div class="note">
+<p><b>本页所有结果均为“简化演示版、非精确排盘”，不是专业命理师的排盘，也不是科学结论。</b>请把它当作传统文化常识的互动演示，不要据此做人生重大决定。</p>
+<ul>
+<li><b>历法优先：</b>默认按公历（阳历）输入；如你只有农历，请先自行换算成公历再输入，或在下方勾选“我是农历生日”并备注，系统仍按你输入的公历日期计算，不做农历换算。</li>
+<li><b>换日规则：</b>本页采用 <b>23:00 换日</b>规则——23:00（含）之后出生，日期按次日计算。这是演示口径，不同流派有不同做法。</li>
+<li><b>闰月：</b>本页不处理闰月换算。农历闰月出生者，请以换算后的公历日期为准。</li>
+<li><b>真太阳时：</b>本页不做真太阳时校正，不按出生地经度调整时辰；时辰按你输入的钟表时间直接取用。</li>
+<li><b>时区：</b>默认按你填写的出生地时区理解时间，本页不做跨时区换算；出生在国外请填写当地时间并在出生地注明。</li>
+<li><b>年柱干支：</b>年干支按真实干支循环计算（见八字板块说明）；月、日、时柱及紫微主星等为“出生日期确定性随机（seeded hash）”演示分配，已明确标注。</li>
+</ul>
+</div>
+</section>
+
+<section class="card">
+<h2>出生信息 <span class="badge">只填一次，全站共用</span></h2>
+<p class="muted">填一次即可，下面五个板块共用这份信息，不会让你重复填四次。姻缘板块如需对方信息，只在该板块内另填对方生日。</p>
+<form id="birthForm" onsubmit="return false">
+<div class="row">
+<div><label for="birthDate">出生日期（公历）*</label><input id="birthDate" type="date" required value="1990-05-01"></div>
+<div><label for="birthTime">出生时间（钟表时间）*</label><input id="birthTime" type="time" value="08:30" required></div>
+</div>
+<div class="row">
+<div><label for="shichen">时辰（自动由时间推算，也可手动改）</label>
+<select id="shichen">
+<option>子时 23:00–00:59</option><option>丑时 01:00–02:59</option><option>寅时 03:00–04:59</option>
+<option>卯时 05:00–06:59</option><option selected>辰时 07:00–08:59</option><option>巳时 09:00–10:59</option>
+<option>午时 11:00–12:59</option><option>未时 13:00–14:59</option><option>申时 15:00–16:59</option>
+<option>酉时 17:00–18:59</option><option>戌时 19:00–20:59</option><option>亥时 21:00–22:59</option>
+</select></div>
+<div><label for="gender">性别</label><select id="gender"><option value="女">女</option><option value="男">男</option><option value="不愿说明">不愿说明</option></select></div>
+</div>
+<div class="row">
+<div><label for="birthplace">出生地</label><input id="birthplace" type="text" value="北京" placeholder="例如：北京"></div>
+<div><label for="timezone">时区 / 备注</label><input id="timezone" type="text" value="UTC+8（北京时间）" placeholder="例如：UTC+8"></div>
+</div>
+<label><input type="checkbox" id="isLunar"> 我原来是农历生日（已自行换算成上方公历日期；本页不做农历/闰月换算）</label>
+<p><button type="button" onclick="generateAll(this)">生成全部解读</button>
+<button type="button" class="secondary" onclick="saveHistory(this)">保存到历史记录</button>
+<span id="formMsg" class="muted"></span></p>
+<p class="muted">数据只保存在你这台设备的浏览器 localStorage 里，不上传、不联网、不需要账号。换设备或清浏览器数据后记录会消失。</p>
+</form>
+<div id="sharedSummary" class="note" style="display:none"></div>
+</section>
+
+<nav class="tabs" aria-label="板块切换">
+<button class="active" onclick="showTab('bazi',this)">八字</button>
+<button onclick="showTab('ziwei',this)">紫微</button>
+<button onclick="showTab('qimen',this)">奇门单事</button>
+<button onclick="showTab('yinyuan',this)">姻缘</button>
+<button onclick="showTab('fengshui',this)">风水看宅 · 择日</button>
+<button onclick="showTab('history',this)">历史记录</button>
+</nav>
+
+<!-- 八字 -->
+<section class="card tab active" id="tab-bazi">
+<h2>八字 <span class="badge">简化演示版、非精确排盘</span></h2>
+<p><b>白话先说：</b><span id="baziPlain">请先在上方填出生信息并点“生成全部解读”。</span></p>
+<div class="pillars" id="pillars"></div>
+<p id="baziRealNote" class="muted"></p>
+<h3>五行分布（演示统计）</h3><div id="wuxing"></div>
+<h3>日主 · 十神（简化）</h3><div id="shishen"></div>
+<h3>大运（简化，10 年一步）</h3>
+<p class="muted">方向规则（演示口径）：阳年（年干支年份为阳）男顺行、女逆行；阴年反之。本页按“性别 + 年份奇偶”简化判断，不代表真实起运岁数与交运时间。</p>
+<div id="dayun"></div>
+<details><summary>术语解释（点开看）</summary>
+<p><b>干支：</b>天干 10 个（甲乙丙丁戊己庚辛壬癸）+ 地支 12 个（子丑寅卯辰巳午未申酉戌亥）循环配对记年、月、日、时。<br>
+<b>日主：</b>日柱的天干，代表命主本人。<br>
+<b>十神：</b>以日主为中心，看其他干支与日主的生克关系起的名字，如正官、食神等，本页为简化标注。<br>
+<b>大运：</b>传统说法中每十年一个阶段的运势，本页只列时间段与干支，不做吉凶断言。</p></details>
+</section>
+
+<!-- 紫微 -->
+<section class="card tab" id="tab-ziwei">
+<h2>紫微斗数 <span class="badge">简化演示版、非精确排盘</span></h2>
+<p><b>白话先说：</b><span id="ziweiPlain">请先生成解读。紫微看的是“十二个生活领域各放了哪些主星”的示意图，不是命运判决书。</span></p>
+<p><b>建议阅读顺序：</b>命身宫 → 三方四正 → 主星 → 四化 → 逐宫 → 格局（最后看）。先看整体，再看单宫；格局放在最后，避免先入为主。</p>
+<div id="ziweiPalaces"></div>
+<h3>四化（简化演示）</h3><div id="sihua"></div>
+<h3>格局（最后看 · 简化）</h3><div id="geju"></div>
+<details><summary>术语解释（点开看）</summary>
+<p><b>命宫 / 身宫：</b>命宫看先天倾向与人生主线，身宫看后天发力方向。<br>
+<b>三方四正：</b>命宫 + 财帛宫 + 官禄宫 + 迁移宫，合起来看主线是否顺畅。<br>
+<b>主星：</b>紫微、天机、太阳、武曲、天同、廉贞、天府、太阴、贪狼、巨门、天相、天梁、七杀、破军等十四主星，本页按出生日期确定性分配。<br>
+<b>四化：</b>化禄、化权、化科、化忌四种变化，本页为简化标注。<br>
+<b>格局：</b>主星组合形成的说法，本页只作文化介绍，不作吉凶断言。</p></details>
+</section>
+
+<!-- 奇门 -->
+<section class="card tab" id="tab-qimen">
+<h2>奇门单事 <span class="badge">简化演示版、不是真实奇门排盘</span></h2>
+<p>一次只问一件事。写清楚、问具体，得到的建议才具体。例：“这周要不要约 A 面谈合作？”比“我的事业怎么样？”更适合单事占问。</p>
+<label for="qQuestion">你要问的一件事 *</label><textarea id="qQuestion" rows="3" placeholder="例如：本周五前要不要给客户发报价？"></textarea>
+<div class="row">
+<div><label for="qTime">问事时间</label><input id="qTime" type="datetime-local"></div>
+<div><label for="qCity">所在城市</label><input id="qCity" type="text" value="北京"></div>
+</div>
+<div class="row">
+<div><label for="qProgress">事情进展到哪一步了？</label><select id="qProgress"><option>刚有想法</option><option>正在准备</option><option>已经在谈 / 在等回复</option><option>遇到阻碍</option><option>快要决定了</option></select></div>
+<div><label for="qStyle">想要哪种回答？</label><select id="qStyle"><option value="direct">直接给建议（先给结论）</option><option value="detailed">详细分析（先讲思路再给结论）</option></select></div>
+</div>
+<p><button onclick="qimenAnswer(this)">给出方向建议</button></p>
+<div id="qimenResult"></div>
+<p class="muted">说明：本板块不排真实奇门局、不起九宫八门九星，只按你填写的问题、时间与进展，给出“方向 / 时机 / 沟通方式”的通用建议模板，供你自己判断参考。</p>
+</section>
+
+<!-- 姻缘 -->
+<section class="card tab" id="tab-yinyuan">
+<h2>姻缘 <span class="badge">娱乐参考 · 不做宿命断言</span></h2>
+<p><b>白话先说：</b>两个人合不合，日常相处、沟通与共同目标远比任何分数重要。下面的分数只是“按两个生日算出的演示分”，用来帮你们找到话题、发现差异，不是缘分的判决。</p>
+<div class="row">
+<div><label for="partnerDate">对方出生日期（公历，仅本板块使用）</label><input id="partnerDate" type="date" value="1992-08-15"></div>
+<div><label for="yyMode">测算方式（6 种）</label><select id="yyMode" onchange="yinyuanCalc()">
+<option value="bazi">八字合婚</option><option value="shengxiao">生肖配对</option><option value="ziwei">紫微夫妻宫</option>
+<option value="qiuqian">求签</option><option value="taohua">桃花运势</option><option value="hongxian">红线测算</option>
+</select></div>
+</div>
+<p><button onclick="yinyuanCalc(this)">测算姻缘</button></p>
+<div id="yinyuanResult"></div>
+<details><summary>六种方式分别看什么（点开看）</summary>
+<p><b>八字合婚：</b>用上方你自己的八字结果 + 对方生日推算的简化八字，对照五行与日干。<br>
+<b>生肖配对：</b>按出生年份属相的传统说法对照，仅作文化参考。<br>
+<b>紫微夫妻宫：</b>看紫微十二宫中夫妻宫的主星（简化演示）。<br>
+<b>求签：</b>按日期确定性抽一支签，给一句白话提示，不作吉凶断言。<br>
+<b>桃花运势：</b>只讲“近期是否适合多社交、多认识人”的通用建议，不承诺会遇到谁、不点名任何人。<br>
+<b>红线测算：</b>把三项小分合成一个总分，重点看差异在哪、可以怎么磨合。</p></details>
+<p class="warn"><b>不承诺、不点名、不制造焦虑：</b>本页不说“你今年一定会遇到正缘 / 某月必脱单 / 某人就是你的正缘”，也不说“你们注定不合”。感情需要两个人共同经营，任何分数都不能代替相处。</p>
+</section>
+
+<!-- 风水 -->
+<section class="card tab" id="tab-fengshui">
+<h2>风水看宅 · 择日 <span class="badge">简化演示版</span></h2>
+<p><b>白话先说：</b>住得舒服、采光通风好、动线顺，比任何方位说法都重要。下面的方位与星盘是传统文化演示，不卖摆件、不制造恐惧。</p>
+<div class="row">
+<div><label for="houseFacing">房屋朝向（大门 / 阳台主朝向）</label><select id="houseFacing"><option>坐北朝南</option><option>坐南朝北</option><option>坐东朝西</option><option>坐西朝东</option><option>坐东北朝西南</option><option>坐西南朝东北</option><option>坐西北朝东南</option><option>坐东南朝西北</option></select></div>
+<div><label for="moveYear">入住年份</label><input id="moveYear" type="number" value="2024" min="1900" max="2100"></div>
+</div>
+<div class="row">
+<div><label for="doorDir">大门方向</label><select id="doorDir"><option>正东</option><option>正南</option><option>正西</option><option>正北</option><option>东南</option><option>西南</option><option>东北</option><option>西北</option></select></div>
+<div><label for="zeMonth">择日：选择月份</label><input id="zeMonth" type="month" value="2026-12"></div>
+</div>
+<p><button onclick="fengshuiCalc(this)">看宅 + 择日</button></p>
+<div id="fengshuiResult"></div>
+<h3>飞星（九运 2024–2043 · 简化演示）</h3>
+<p class="muted">九运期间，传统说法以九紫离火为当运之星。本页只列出九宫飞星的简化示意，不做吉凶断言、不推荐化解物。</p>
+<div id="flyingStars"></div>
+<details><summary>术语解释（点开看）</summary>
+<p><b>命卦（八宅）：</b>按出生年份推算的简化命卦，分东四命 / 西四命，用于对照八个方位的传统说法。<br>
+<b>飞星：</b>按年份与运期排布的九颗星的说法，本页为九运简化示意。<br>
+<b>择日：</b>按月份列出候选日期并标注简单排除提示（如避开与属相相冲的演示标注），最终日期请结合现实日程决定。</p></details>
+<p class="note"><b>不卖摆件、不恐吓：</b>本页不推荐购买任何风水摆件、符咒或化解用品；不说“不住这里会出事”“不化解会破财”之类的话。居住改善请优先考虑采光、通风、收纳与安全。</p>
+</section>
+
+<!-- 历史 -->
+<section class="card tab" id="tab-history">
+<h2>历史记录 <span class="badge">仅保存在本机浏览器</span></h2>
+<p class="muted">点“保存到历史记录”后会出现在这里。记录只存在你的浏览器 localStorage 中，不上传服务器；点删除可逐条删，点清空可全部删。</p>
+<p><button class="secondary" onclick="clearHistory()">清空全部历史</button></p>
+<div id="historyList"><p class="muted">暂无记录。</p></div>
+</section>
+
+</div>
+<footer>
+<p><b>重要声明：</b>本页内容仅供文化娱乐与传统文化参考，不是医疗、法律、财务建议，不能代替专业判断；不做宿命论断言，不制造焦虑。涉及健康、法律、投资、购房、婚姻等重大决定，请咨询持牌专业人士，并结合现实情况自行判断。</p>
+<p>数据说明：出生信息与解读记录仅保存在本机浏览器 localStorage，不上传、不共享。双击 index.html 即可离线使用，无需联网、无后端。</p>
+<p>算法诚实说明：年柱干支按真实干支循环计算；月、日、时柱、紫微主星、姻缘分数、飞星等均为“出生日期确定性随机（seeded hash）”简化演示，非精确排盘。详见 README.md。</p>
+</footer>
+
+<script>
+/* ---------- 配置 ---------- */
+var CFG = window.MINGLI_CONFIG || {};
+var HISTORY_KEY = 'mingli-fengshui-history-v1';
+var state = null;
+
+/* ---------- 连续过渡：公共参数（design-transitions.md 为准） ---------- */
+var EASE='cubic-bezier(.32,.72,0,1)'; /* 快起慢收 */
+function prefersReduced(){ return window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)').matches : false; }
+function dur(mobile){ /* 桌面端取手机端三分之二；键盘触发再缩短由调用方处理 */
+  return (window.matchMedia && matchMedia('(min-width: 641px)').matches) ? Math.round(mobile*2/3) : mobile;
+}
+function focusTitle(el,trigger){ /* 打开新状态：焦点移至标题；Esc 时退回触发元素 */
+  if(!el) return;
+  el.setAttribute('tabindex','-1');
+  if(trigger) el._escTarget=trigger;
+  el.focus({preventScroll:true});
+}
+
+/* ---------- ① 标签栏选中胶囊（模式 g）：6 个页签共用一颗胶囊 ---------- */
+var pill=null, pillAnim=null, pillRest=null;
+function pillRect(btn){
+  var nav=document.querySelector('.tabs').getBoundingClientRect();
+  var r=btn.getBoundingClientRect();
+  return {left:r.left-nav.left, top:r.top-nav.top, width:r.width, height:r.height};
+}
+function applyPillRect(r){
+  pill.style.left=r.left+'px'; pill.style.top=r.top+'px';
+  pill.style.width=r.width+'px'; pill.style.height=r.height+'px';
+}
+function initPill(){
+  var nav=document.querySelector('.tabs'); if(!nav) return;
+  pill=document.createElement('span');
+  pill.className='tab-pill'; pill.setAttribute('aria-hidden','true');
+  nav.appendChild(pill);
+  var btn=document.querySelector('.tabs button.active');
+  if(btn){ pillRest=pillRect(btn); applyPillRect(pillRest); pill.style.opacity='1'; }
+  window.addEventListener('resize',function(){ /* 调整窗口大小与响应式断点切换不属于转场：直接落位 */
+    var b=document.querySelector('.tabs button.active');
+    if(b&&pill){ if(pillAnim) pillAnim.cancel(); pillRest=pillRect(b); applyPillRect(pillRest); pill.style.transform=''; }
+  });
+}
+function movePill(fromRect,toRect){
+  if(!pill) return;
+  if(prefersReduced()||!fromRect||!toRect){ if(toRect){ applyPillRect(toRect); pill.style.opacity='1'; pill.style.transform=''; pillRest=toRect; } return; }
+  var dx=toRect.left-fromRect.left, dy=toRect.top-fromRect.top;
+  var dw=toRect.width/fromRect.width;
+  if(dx===0&&dy===0&&dw===1) return; /* 同一页签：胶囊不动 */
+  if(pillAnim){ pillAnim.onfinish=null; pillAnim.oncancel=null; pillAnim.cancel(); } /* 先断开旧回调再取消，避免异步 oncancel 覆盖新落位 */
+  applyPillRect(fromRect);
+  pill.style.opacity='1';
+  var stretch=1+Math.abs(dx)/(fromRect.width*2); /* 途中伸展：前缘先走、后缘跟进 */
+  var d=dur(425); /* 手机 400–450ms，桌面约 270–300ms */
+  pillAnim=pill.animate([
+    {transform:'translate(0px,0px) scale(1,1)'},
+    {transform:'translate('+dx+'px,'+dy+'px) scale('+stretch+',0.85)', offset:.45}, /* 最长处高度压缩约 15% */
+    {transform:'translate('+dx+'px,'+dy+'px) scale('+dw+',1)'}
+  ],{duration:d, easing:EASE, fill:'forwards'});
+  pillAnim.onfinish=function(){ pillRest=toRect; applyPillRect(toRect); pill.style.transform=''; pillAnim=null; };
+  pillAnim.oncancel=function(){ pillRest=toRect; applyPillRect(toRect); pill.style.transform=''; pillAnim=null; };
+}
+
+/* ---------- ⑧ 解读结果展开（模式 b）：从触发按钮位置展开 ---------- */
+function expandResult(trigger,container){
+  if(!trigger||!container) return;
+  container.setAttribute('tabindex','-1');
+  container._escTarget=trigger; /* Esc 后焦点退回触发按钮 */
+  if(prefersReduced()){ container.scrollIntoView({behavior:'smooth',block:'nearest'}); container.focus({preventScroll:true}); return; }
+  var tr=trigger.getBoundingClientRect(), cr=container.getBoundingClientRect();
+  if(cr.height<4) return;
+  var d=dur(550); /* 手机 450–700ms，桌面约 300–470ms */
+  var sx=Math.max(tr.width/cr.width,0.05), sy=Math.max(tr.height/cr.height,0.08);
+  var dx=tr.left-cr.left, dy=tr.top-cr.top;
+  container.style.transformOrigin='0 0';
+  container.style.willChange='transform';
+  var anim=container.animate([
+    {transform:'translate('+dx+'px,'+dy+'px) scale('+sx+','+sy+')'},
+    {transform:'translate(0px,0px) scale(1,1)'}
+  ],{duration:d, easing:EASE, fill:'backwards'});
+  /* 正文在卡片展开约 55% 后才淡入（前 55% 保持 opacity 0）；整卡本身不透明，不提前升满 */
+  Array.prototype.forEach.call(container.children,function(ch){
+    ch.animate([{opacity:0},{opacity:0,offset:.55},{opacity:1}],{duration:d, easing:'ease-out', fill:'backwards'});
+  });
+  anim.onfinish=function(){ container.style.willChange=''; container.focus({preventScroll:true}); };
+  container.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+/* ---------- ⑤ 焦点管理：Esc 退回触发元素 ---------- */
+document.addEventListener('keydown',function(e){
+  if(e.key!=='Escape') return;
+  var ae=document.activeElement;
+  if(ae&&ae._escTarget){ ae._escTarget.focus(); }
+});
+
+/* ---------- 工具：确定性种子 ---------- */
+function hashStr(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return Math.abs(h)}
+function pick(seed,arr){return arr[seed%arr.length]}
+function seeded(seed,n){return (hashStr(String(seed))+n*7919)%100}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+
+var GAN=['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
+var ZHI=['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
+var WUXING_MAP={甲:'木',乙:'木',丙:'火',丁:'火',戊:'土',己:'土',庚:'金',辛:'金',壬:'水',癸:'水',子:'水',丑:'土',寅:'木',卯:'木',辰:'土',巳:'火',午:'火',未:'土',申:'金',酉:'金',戌:'土',亥:'水'};
+var SHENGXIAO=['鼠','牛','虎','兔','龙','蛇','马','羊','猴','鸡','狗','猪'];
+var PALACES=['命宫','兄弟宫','夫妻宫','子女宫','财帛宫','疾厄宫','迁移宫','交友宫','官禄宫','田宅宫','福德宫','父母宫'];
+var STARS=['紫微','天机','太阳','武曲','天同','廉贞','天府','太阴','贪狼','巨门','天相','天梁','七杀','破军'];
+var DIRECTIONS=['正北','东北','正东','东南','正南','西南','正西','西北'];
+
+var tabToken=0, tabFadeAnim=null;
+function showTab(id,btn){
+  var newPanel=document.getElementById('tab-'+id); if(!newPanel) return;
+  var prevPanel=document.querySelector('.tab.active');
+  var prevBtn=document.querySelector('.tabs button.active');
+  var list=Array.prototype.slice.call(document.querySelectorAll('.tabs button'));
+  var newBtn=btn||list.filter(function(b){ var o=b.getAttribute('onclick')||''; return o.indexOf("'"+id+"'")!==-1; })[0];
+  var fromRect=(prevBtn&&pill)?pillRect(prevBtn):null;
+  var toRect=(newBtn&&pill)?pillRect(newBtn):null;
+  var dir=(prevBtn&&newBtn)?Math.sign(list.indexOf(newBtn)-list.indexOf(prevBtn)):0;
+  var token=++tabToken;
+  function swap(){
+    if(tabFadeAnim){ tabFadeAnim.onfinish=null; tabFadeAnim.oncancel=null; tabFadeAnim.cancel(); tabFadeAnim=null; }
+    if(prevPanel) prevPanel.getAnimations().forEach(function(a){ a.cancel(); }); /* 清掉旧面板残留的淡出/淡入效果，避免回切时 opacity 卡在 0 */
+    document.querySelectorAll('.tab').forEach(function(t){t.classList.remove('active')});
+    newPanel.classList.add('active');
+    document.querySelectorAll('.tabs button').forEach(function(b){b.classList.remove('active')});
+    if(newBtn) newBtn.classList.add('active');
+    if(id==='history') renderHistory();
+    if(id==='fengshui' && state) fengshuiCalc();
+    focusTitle(newPanel.querySelector('h2'),newBtn); /* 打开新状态：焦点移至标题 */
+    /* 新内容在胶囊位移过半（55%）后，从所选标签同侧淡入 */
+    if(!prefersReduced()&&prevPanel&&prevPanel!==newPanel){
+      var d=dur(425);
+      newPanel.animate([
+        {opacity:0, transform:'translateX('+(dir*24)+'px)'},
+        {opacity:1, transform:'translateX(0px)'}
+      ],{duration:Math.round(d*0.45), delay:Math.round(d*0.55), easing:EASE, fill:'backwards'});
+    }
+  }
+  if(fromRect&&toRect) movePill(fromRect,toRect);
+  if(prefersReduced()||!prevPanel||prevPanel===newPanel){ swap(); return; }
+  /* 仅在起点存在的内容，在前 30% 进度内淡出 */
+  var d=dur(425);
+  if(tabFadeAnim){ tabFadeAnim.onfinish=null; tabFadeAnim.oncancel=null; tabFadeAnim.cancel(); }
+  tabFadeAnim=prevPanel.animate([{opacity:1},{opacity:0}],{duration:Math.round(d*0.3), easing:'ease-out', fill:'forwards'});
+  tabFadeAnim.onfinish=function(){ if(token!==tabToken) return; tabFadeAnim=null; swap(); };
+  tabFadeAnim.oncancel=function(){ tabFadeAnim=null; };
+}
+
+function getBirth(){
+  var d=document.getElementById('birthDate').value;
+  var t=document.getElementById('birthTime').value||'08:00';
+  if(!d){alert('请先填写出生日期');return null}
+  var dt=new Date(d+'T'+t+':00');
+  // 23:00 换日规则：23:00（含）之后按次日算
+  var eff=new Date(dt); var hh=dt.getHours();
+  if(hh>=23){eff.setDate(eff.getDate()+1)}
+  var shichenIdx=Math.floor(((hh+1)%24)/2); // 23-0 为子时
+  return {date:d,time:t,gender:document.getElementById('gender').value,
+    birthplace:document.getElementById('birthplace').value||'未填',
+    timezone:document.getElementById('timezone').value||'',
+    lunar:document.getElementById('isLunar').checked,
+    effDate:eff, shichen:document.getElementById('shichen').value, shichenIdx:shichenIdx};
+}
+
+function ganzhiYear(y){return GAN[(y-4)%10]+ZHI[(y-4)%12]} // 真实干支循环：(year-4)%10 为干，(year-4)%12 为支
+function ganzhiSeeded(seed,offset){var h=hashStr(seed+':'+offset);return GAN[h%10]+ZHI[Math.floor(h/10)%12]}
+
+function generateAll(trigger){
+  var b=getBirth(); if(!b) return;
+  var y=b.effDate.getFullYear(), seed=b.date+'|'+b.time+'|'+b.gender;
+  var h=hashStr(seed);
+  var yearGZ=ganzhiYear(y);
+  var monthGZ=ganzhiSeeded(seed,'month'), dayGZ=ganzhiSeeded(seed,'day'), timeGZ=ganzhiSeeded(seed,'time');
+  var dayMaster=dayGZ.charAt(0);
+  state={birth:b,year:y,seed:seed,yearGZ:yearGZ,monthGZ:monthGZ,dayGZ:dayGZ,timeGZ:timeGZ,dayMaster:dayMaster};
+  document.getElementById('formMsg').textContent='已生成：'+b.date+' '+b.time+' · '+esc(b.birthplace);
+  var sum=document.getElementById('sharedSummary');
+  sum.style.display='block';
+  sum.innerHTML='<span><b>已共用同一份出生信息：</b>'+esc(b.date)+' '+esc(b.time)+'（23:00 换日后按 '+y+' 年 '+esc(b.effDate.toISOString().slice(0,10))+' 计）· '+esc(b.gender)+' · 出生地 '+esc(b.birthplace)+' · '+esc(b.timezone)+(b.lunar?' · 农历已自行换算':'')+'</span>';
+  // 八字
+  document.getElementById('baziPlain').textContent='你是 '+yearGZ+' 年出生的'+SHENGXIAO[(y-4)%12]+'，日主是 '+dayMaster+'（'+WUXING_MAP[dayMaster]+'）。下面四柱里，年柱是真实干支循环算出的，月、日、时柱是简化演示分配——先看整体五行是否均衡，再看十神与大运的参考说法。';
+  document.getElementById('pillars').innerHTML=
+    [['年柱',yearGZ,'真实干支循环'],['月柱',monthGZ,'简化演示'],['日柱',dayGZ,'简化演示'],['时柱',timeGZ,'简化演示']].map(function(p){
+      return '<div class="pillar"><div class="muted">'+p[0]+' · '+p[2]+'</div><b>'+p[1]+'</b><div class="muted">'+WUXING_MAP[p[1].charAt(0)]+' · '+WUXING_MAP[p[1].charAt(1)]+'</div></div>'}).join('');
+  document.getElementById('baziRealNote').textContent='年柱算法（真实）：天干 = (年份 − 4) % 10， 地支 = (年份 − 4) % 12。例如 '+y+' 年 → '+yearGZ+'。月、日、时柱本页用出生日期的确定性种子分配，已标注“简化演示”，不是真实万年历排盘。';
+  var counts={木:0,火:0,土:0,金:0,水:0};
+  [yearGZ,monthGZ,dayGZ,timeGZ].forEach(function(g){counts[WUXING_MAP[g.charAt(0)]]++;counts[WUXING_MAP[g.charAt(1)]]++});
+  document.getElementById('wuxing').innerHTML='<table><tr><th>五行</th><th>个数（共 8 字）</th><th>白话</th></tr>'+Object.keys(counts).map(function(k){
+    return '<tr><td>'+k+'</td><td>'+counts[k]+'</td><td>'+(counts[k]===0?'这一行没有出现，可理解为演示盘里偏少，不代表命里缺什么。':counts[k]>=3?'出现较多，演示盘里偏旺，仅作参考。':'出现 '+counts[k]+' 次，分布比较平均。')+'</td></tr>'}).join('')+'</table><p class="muted">五行个数只是四柱八个字的演示统计，不做“缺什么就补什么”的断言。</p>';
+  var shishenList=['正官','七杀','正印','偏印','比肩','劫财','食神','伤官','正财','偏财'];
+  document.getElementById('shishen').innerHTML='<p>日主 <b>'+dayMaster+'（'+WUXING_MAP[dayMaster]+'）</b>；本页简化标注的十神为：<b>'+pick(h,shishenList)+'、'+pick(h+3,shishenList)+'</b>。白话：十神是古人给“日主与其他字的关系”起的名字，用来描述做事风格的倾向，不是好坏标签。</p>';
+  var yang=(y%2===0); // 演示口径：年份奇偶近似阴阳年
+  var forward=(b.gender==='男')===yang;
+  var rows=''; for(var i=0;i<8;i++){var s=y+ (forward? i*10 : -i*10); var start=s; rows+='<tr><td>第 '+(i+1)+' 步</td><td>'+start+'–'+(start+9)+' 年</td><td>'+ganzhiSeeded(seed,'dayun'+i)+'</td><td>'+(forward?'顺行':'逆行')+'（简化）</td></tr>'}
+  document.getElementById('dayun').innerHTML='<table><tr><th>步骤</th><th>年份段</th><th>干支（简化）</th><th>方向</th></tr>'+rows+'</table><p class="muted">大运方向按“性别 + 年份奇偶”简化判断，起运岁数未精确计算，仅作时间段参考。</p>';
+  // 紫微
+  document.getElementById('ziweiPlain').textContent='你的命宫主星是 '+pick(h,STARS)+'，身宫在'+pick(h+5,PALACES)+'。先看命身宫与三方四正的整体，再逐宫看，最后看格局。';
+  var pal=''; PALACES.forEach(function(p,i){pal+='<div class="kv"><span>'+p+'</span><span><b>'+pick(h+i*7,STARS)+'</b> <span class="muted">（简化演示）</span></span></div>'});
+  document.getElementById('ziweiPalaces').innerHTML=pal;
+  document.getElementById('sihua').innerHTML='<p>化禄：'+pick(h+1,PALACES)+' · 化权：'+pick(h+2,PALACES)+' · 化科：'+pick(h+3,PALACES)+' · 化忌：'+pick(h+4,PALACES)+'（简化演示）。白话：四化是“这颗星在这个宫位会往哪个方向变化”的说法，化忌也不等于坏事，只提示这里需要多留意、多沟通。</p>';
+  document.getElementById('geju').innerHTML='<p>演示格局：<b>'+pick(h,['紫府同宫','日月并明','机月同梁','杀破狼','府相朝垣'])+'（简化）</b>。格局放在最后看，只作文化介绍：它描述的是一种组合倾向，不是人生高低的判决。</p>';
+  fengshuiCalc();
+  renderHistory();
+  expandResult(trigger||document.querySelector('#birthForm button'),document.getElementById('sharedSummary'));
+}
+
+/* ---------- 奇门 ---------- */
+function qimenAnswer(trigger){
+  var q=document.getElementById('qQuestion').value.trim();
+  if(!q){alert('请先写你要问的一件事');return}
+  var city=document.getElementById('qCity').value||'本地';
+  var prog=document.getElementById('qProgress').value, style=document.getElementById('qStyle').value;
+  var h=hashStr(q+'|'+(document.getElementById('qTime').value||'now'));
+  var dir=pick(h,DIRECTIONS), when=pick(h+1,['今天内先做一次小确认','明后两天内推进','本周内找一个对方方便的时间','先准备好材料，下周再正式谈','等对方回复后再做下一步']);
+  var tip=pick(h+2,['先发一段简短文字确认对方时间，再约面谈','把诉求写成三点，先讲结论再讲理由','先听对方的顾虑，再给你的方案','把决定拆成两步：先定小目标，再定大目标']);
+  var body='<p><b>方向建议（简化模板）：</b>这件事可以往 <b>'+dir+'</b> 的方向推进——这里的“方向”指沟通与行动的侧重方向，不是迷信方位。</p>'
+    +'<p><b>时机建议：</b>'+when+'。</p><p><b>沟通建议：</b>'+tip+'。</p>'
+    +'<p><b>进展参考：</b>你目前处于“'+prog+'”阶段，'+(prog==='遇到阻碍'?'先别硬推，把阻碍写下来，逐条想有没有替代方案。':prog==='快要决定了'?'决定前把成本、收益与最坏情况各写一行，再做决定。':'先做最小的一步，拿到反馈再调整。')+'</p>'
+    +'<p class="muted">问题：“'+esc(q)+'” · '+esc(city)+' · 问事时间 '+(document.getElementById('qTime').value||'未填')+'。本建议为通用模板，不排真实奇门局，仅供参考。</p>';
+  document.getElementById('qimenResult').innerHTML = style==='direct'
+    ? '<div class="note"><p><b>结论先说：</b>可以推进，但'+when+'，沟通上'+tip+'。</p></div>'+body
+    : '<div class="note">'+body+'<p><b>结论：</b>可以推进，但'+when+'。</p></div>';
+  expandResult(trigger,document.getElementById('qimenResult'));
+}
+
+/* ---------- 姻缘 ---------- */
+function yinyuanCalc(trigger){
+  if(!state){alert('请先在上方填出生信息并点“生成全部解读”');return}
+  var pd=document.getElementById('partnerDate').value;
+  if(!pd){alert('请填写对方出生日期');return}
+  var mode=document.getElementById('yyMode').value;
+  var cfgMin=(CFG.MATCH_SCORE_MIN||40), cfgMax=(CFG.MATCH_SCORE_MAX||95);
+  var h=hashStr(state.seed+'|partner|'+pd+'|'+mode);
+  function score(n){return cfgMin + (seeded(h,n)%(cfgMax-cfgMin+1))}
+  var s1=score(1), s2=score(2), s3=score(3);
+  var total=Math.round((s1+s2+s3)/3);
+  var mySX=SHENGXIAO[(state.year-4)%12], pYear=parseInt(pd.slice(0,4),10), pSX=SHENGXIAO[(pYear-4)%12];
+  var label= total>=80?'很合拍的演示分': total>=65?'比较合拍的演示分':'有差异、需要磨合的演示分';
+  var modeText={bazi:'八字合婚：对照你与对方的简化八字五行与日干。',shengxiao:'生肖配对：你属'+mySX+'，对方属'+pSX+'，按传统属相说法对照。',ziwei:'紫微夫妻宫：看夫妻宫主星（简化演示）与命宫的配合。',qiuqian:'求签：按日期确定性抽签，给一句白话提示。',taohua:'桃花运势：只讲近期是否适合多社交，不点名、不承诺遇到谁。',hongxian:'红线测算：三项小分合成总分，重点看差异与磨合点。'}[mode];
+  var qian=pick(h,['宜多沟通，慢一点反而稳','先做朋友，把期待说清楚','各自留一点空间，关系更舒服','遇到分歧先听，再讲自己的想法']);
+  document.getElementById('yinyuanResult').innerHTML='<div class="card" style="margin:12px 0">'
+    +'<p>'+modeText+'</p><div class="score">'+total+' 分</div><p>'+label+'（'+cfgMin+'–'+cfgMax+' 分之间，由两个生日确定性算出）。</p>'
+    +'<table><tr><th>小分</th><th>分数</th><th>白话</th></tr>'
+    +'<tr><td>生肖</td><td>'+s1+'</td><td>属相传统说法的对照分，仅作文化参考。</td></tr>'
+    +'<tr><td>五行</td><td>'+s2+'</td><td>两人简化八字五行的对照分，不是缺什么的诊断。</td></tr>'
+    +'<tr><td>日干</td><td>'+s3+'</td><td>两人日主关系的对照分，看做事节奏是否合拍。</td></tr></table>'
+    +(mode==='qiuqian'?'<p><b>签文提示：</b>'+qian+'。</p>':'')
+    +'<p><b>给你们的建议：</b>'+(total>=80?'分数较高，更值得珍惜的是日常的坦诚与互相体谅。':total>=65?'分数中等，差异主要在节奏与期待上，提前说清楚能少很多误会。':'分数提示差异较明显，建议多沟通、多观察，不要只凭分数做决定。')+' 任何分数都不能代替相处本身。</p></div>';
+  expandResult(trigger,document.getElementById('yinyuanResult'));
+}
+
+/* ---------- 风水 ---------- */
+function fengshuiCalc(trigger){
+  if(!state){document.getElementById('fengshuiResult').innerHTML='<p class="muted">请先在上方生成解读（需要出生年份算命卦）。</p>';return}
+  var y=state.year;
+  // 八宅命卦简化：按出生年确定性分配东/西四命（演示口径，非精确公式）
+  var h=hashStr(state.seed+'|mingua');
+  var east=(h%2===0);
+  var gua=pick(h,['乾','坤','震','巽','坎','离','艮','兑']);
+  var good=east?['正东','东南','正北','正南']:['正西','西北','西南','东北'];
+  var facing=document.getElementById('houseFacing').value, door=document.getElementById('doorDir').value, moveY=document.getElementById('moveYear').value;
+  var month=document.getElementById('zeMonth').value||'2026-12';
+  var ym=month.split('-'), yy=parseInt(ym[0],10), mm=parseInt(ym[1],10);
+  var days=new Date(yy,mm,0).getDate();
+  var cand='';
+  for(var d=1;d<=days;d+=3){var hh2=hashStr(month+'|'+d); var clash=pick(hh2,SHENGXIAO); cand+='<tr><td>'+yy+'-'+String(mm).padStart(2,'0')+'-'+String(d).padStart(2,'0')+'</td><td>候选（简化）</td><td>演示提示：避开与'+clash+'相冲的说法，仅作参考；请以现实日程为准。</td></tr>'}
+  document.getElementById('fengshuiResult').innerHTML='<p><b>命卦（简化）：</b>'+gua+'卦 · '+(east?'东四命':'西四命')+'（由出生年份 '+y+' 年确定性分配，演示口径）。</p>'
+    +'<p><b>吉利方位（传统说法）：</b>'+good.join('、')+'。白话：这些方位在传统说法里被认为更顺，实际布置请以采光、通风与动线为准。</p>'
+    +'<p><b>看宅：</b>房屋'+facing+'，大门朝'+door+'，入住年份 '+moveY+' 年。建议先检查采光、通风、收纳与安全，再看方位说法。</p>'
+    +'<h3>择日候选（'+month+' · 简化，每 3 天列 1 个候选）</h3><table><tr><th>日期</th><th>类型</th><th>提示</th></tr>'+cand+'</table>';
+  var stars=['一白','二黑','三碧','四绿','五黄','六白','七赤','八白','九紫'];
+  var fs='<table><tr><th>方位</th><th>飞星（简化）</th></tr>'+DIRECTIONS.map(function(dir,i){return '<tr><td>'+dir+'</td><td>'+stars[(i+ (new Date().getFullYear()-2024))%9]+'</td></tr>'}).join('')+'</table><p class="muted">九运 2024–2043 简化示意：九紫为当运之星的传统说法，仅作文化参考，不做吉凶断言。</p>';
+  document.getElementById('flyingStars').innerHTML=fs;
+  if(trigger) expandResult(trigger,document.getElementById('fengshuiResult')); /* 仅按钮点击时展开；切页签/生成全部时只刷新数据 */
+}
+
+/* ---------- 历史（模式 h+f）：稳定 key + FLIP，不再整列表 innerHTML 重绘 ---------- */
+function loadHistory(){
+  var list=[]; try{ list=JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]') }catch(e){ list=[] }
+  var dirty=false;
+  list.forEach(function(r,i){ /* 老记录补稳定 key */
+    if(!r.id){ r.id='h'+hashStr((r.time||'')+'|'+(r.date||'')+'|'+(r.dayGZ||'')+'|'+i); dirty=true; }
+  });
+  if(dirty){ try{ localStorage.setItem(HISTORY_KEY,JSON.stringify(list)); }catch(e){} }
+  return list;
+}
+function historyItemNode(r){
+  var d=document.createElement('div');
+  d.className='kv history-item';
+  d.setAttribute('data-hkey',r.id);
+  var s=document.createElement('span');
+  s.textContent=r.time+' · '+r.date+' '+r.birthTime+' · '+r.gender+' · '+r.place+' · 年柱 '+r.yearGZ+' · 日主 '+r.dayMaster;
+  var b=document.createElement('button');
+  b.className='small secondary'; b.textContent='删除';
+  b.addEventListener('click',function(){ delHistoryById(r.id); });
+  d.appendChild(s); d.appendChild(b);
+  return d;
+}
+var historyRendered=false;
+function renderHistory(enter){
+  var list=loadHistory(); var el=document.getElementById('historyList'); if(!el) return;
+  if(!list.length){ el.innerHTML='<p class="muted">暂无记录。</p>'; historyRendered=true; return; }
+  var first=!historyRendered; historyRendered=true;
+  var nodes={};
+  Array.prototype.forEach.call(el.querySelectorAll('[data-hkey]'),function(n){ nodes[n.getAttribute('data-hkey')]=n; });
+  var before={};
+  Object.keys(nodes).forEach(function(k){ before[k]=nodes[k].getBoundingClientRect(); });
+  var frag=document.createDocumentFragment();
+  var order=[];
+  list.forEach(function(r){
+    var n=nodes[r.id];
+    if(!n){ n=historyItemNode(r); n.dataset.isNew='1'; }
+    frag.appendChild(n); order.push(n);
+  });
+  var ph=el.querySelector(':scope > p.muted'); if(ph) ph.remove();
+  el.appendChild(frag);
+  /* 删掉已不在数据里的残留节点（删除动画结束后来此清理） */
+  Array.prototype.forEach.call(el.querySelectorAll('[data-hkey]'),function(n){
+    if(list.every(function(r){ return r.id!==n.getAttribute('data-hkey'); })) n.remove();
+  });
+  if(prefersReduced()||first) return;
+  order.forEach(function(n,i){
+    var k=n.getAttribute('data-hkey');
+    var delay=i*30; /* 交错 20–50ms */
+    if(n.dataset.isNew){
+      delete n.dataset.isNew;
+      var nr=n.getBoundingClientRect();
+      var dx=0, dy=-16; /* 无来源位置时默认从上方 16px 移入 */
+      if(enter&&enter.fromRect){ /* 新增：从表单（保存按钮）位置移入 */
+        dx=enter.fromRect.left+enter.fromRect.width/2-(nr.left+nr.width/2);
+        dy=enter.fromRect.top+enter.fromRect.height/2-(nr.top+nr.height/2);
+      }
+      n.animate([{opacity:0,transform:'translate('+dx+'px,'+dy+'px) scale(.96)'},{opacity:1,transform:'translate(0px,0px) scale(1)'}],
+        {duration:dur(400), delay:delay, easing:EASE, fill:'backwards'});
+    }else if(before[k]){
+      var ar=n.getBoundingClientRect();
+      var mdx=before[k].left-ar.left, mdy=before[k].top-ar.top;
+      if(mdx||mdy){ /* 其余项平移腾位 / 补位 */
+        n.animate([{transform:'translate('+mdx+'px,'+mdy+'px)'},{transform:'translate(0px,0px)'}],
+          {duration:dur(400), delay:delay, easing:EASE, fill:'backwards'});
+      }
+    }
+  });
+}
+function saveHistory(trigger){
+  if(CFG.ENABLE_HISTORY===false){alert('配置里已关闭历史记录');return}
+  if(!state){alert('请先生成解读再保存');return}
+  var list=loadHistory();
+  list.unshift({id:'h'+Date.now().toString(36)+Math.floor(Math.random()*46656).toString(36),
+    time:new Date().toLocaleString('zh-CN'),date:state.birth.date,birthTime:state.birth.time,gender:state.birth.gender,place:state.birth.birthplace,yearGZ:state.yearGZ,dayGZ:state.dayGZ,dayMaster:state.dayMaster});
+  var lim=CFG.HISTORY_LIMIT||20; if(list.length>lim) list=list.slice(0,lim);
+  localStorage.setItem(HISTORY_KEY,JSON.stringify(list));
+  document.getElementById('formMsg').textContent='已保存到历史记录（本机）';
+  renderHistory({fromRect:trigger?trigger.getBoundingClientRect():null});
+}
+function delHistoryById(id){
+  var list=loadHistory();
+  var idx=-1; list.forEach(function(r,i){ if(r.id===id) idx=i; });
+  if(idx===-1) return;
+  var el=document.getElementById('historyList');
+  var n=el?el.querySelector('[data-hkey="'+id+'"]'):null;
+  function remove(){
+    var l=loadHistory();
+    var j=-1; l.forEach(function(r,i){ if(r.id===id) j=i; });
+    if(j!==-1) l.splice(j,1);
+    localStorage.setItem(HISTORY_KEY,JSON.stringify(l));
+    renderHistory(); /* 其余项平移补位 */
+  }
+  if(n&&!prefersReduced()){
+    var a=n.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(.92)'}],
+      {duration:200, easing:'ease-out', fill:'forwards'}); /* 删除先淡出缩小再移除 */
+    a.onfinish=remove; a.oncancel=remove;
+  }else remove();
+}
+function delHistory(i){ var l=loadHistory(); if(l[i]) delHistoryById(l[i].id); }
+function clearHistory(){
+  if(!confirm('确定清空全部历史记录吗？')) return;
+  var el=document.getElementById('historyList');
+  var nodes=el?el.querySelectorAll('[data-hkey]'):[];
+  function done(){ localStorage.removeItem(HISTORY_KEY); renderHistory(); }
+  if(!nodes.length||prefersReduced()){ done(); return; }
+  var pending=nodes.length;
+  Array.prototype.forEach.call(nodes,function(n,i){
+    var a=n.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(.92)'}],
+      {duration:200, delay:i*30, easing:'ease-out', fill:'forwards'});
+    a.onfinish=function(){ if(--pending===0) done(); };
+    a.oncancel=function(){ if(--pending===0) done(); };
+  });
+}
+initPill();
+renderHistory();
+</script>
+</body>
+</html>

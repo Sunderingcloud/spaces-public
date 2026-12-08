@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>记账 · 静态备份快照</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f5f7fa; color: #1d1d1f; padding: 24px 16px 48px; }
+  .wrap { max-width: 720px; margin: 0 auto; }
+  h1 { font-size: 28px; margin-bottom: 4px; }
+  .sub { color: #6e6e73; font-size: 14px; margin-bottom: 20px; }
+  .card { background: #fff; border-radius: 16px; padding: 20px; margin-bottom: 16px; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+  .card h2 { font-size: 18px; margin-bottom: 12px; }
+  .totals { display: flex; gap: 12px; }
+  .total { flex: 1; border-radius: 12px; padding: 14px; background: #f5f7fa; }
+  .total .label { font-size: 13px; color: #6e6e73; }
+  .total .value { font-size: 24px; font-weight: 700; margin-top: 4px; }
+  .income .value { color: #34a853; }
+  .expense .value { color: #e5484d; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 8px 4px; border-bottom: 1px solid #eee; }
+  th { color: #6e6e73; font-weight: 600; }
+  .empty { color: #86868b; font-size: 14px; padding: 8px 0; }
+  .note { font-size: 12px; color: #86868b; margin-top: 16px; line-height: 1.6; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>记账</h1>
+  <p class="sub" id="monthLine">2026 年 12 月 · 静态备份快照</p>
+
+  <div class="card">
+    <h2>本月收支</h2>
+    <div class="totals">
+      <div class="total income"><div class="label">收入</div><div class="value" id="incomeTotal">¥0.00</div></div>
+      <div class="total expense"><div class="label">支出</div><div class="value" id="expenseTotal">¥0.00</div></div>
+      <div class="total"><div class="label">结余</div><div class="value" id="balanceTotal">¥0.00</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>预算</h2>
+    <div id="budgetList"><p class="empty">本月暂无预算记录。</p></div>
+  </div>
+
+  <div class="card">
+    <h2>收支明细</h2>
+    <div id="txList"><p class="empty">本月暂无收支记录。</p></div>
+  </div>
+
+  <p class="note">静态备份说明：本页是 live 记账空间（slug: ji-zhang）的静态快照，只保存已读出的数据，不含服务端记账行为；新增/修改请在 live 空间操作，下次备份时同步。快照时间见 config.js 的 SNAPSHOT_AT。</p>
+</div>
+<script src="config.js"></script>
+<script>
+  var cfg = (typeof JI_ZHANG_CONFIG !== 'undefined') ? JI_ZHANG_CONFIG : { MONTH: '2026-12', TRANSACTIONS: [], BUDGETS: [] };
+  var fmt = function (n) { return '¥' + Number(n || 0).toFixed(2); };
+  var income = 0, expense = 0;
+  (cfg.TRANSACTIONS || []).forEach(function (t) {
+    if (t.type === 'income') income += Number(t.amount || 0);
+    else expense += Number(t.amount || 0);
+  });
+  document.getElementById('incomeTotal').textContent = fmt(income);
+  document.getElementById('expenseTotal').textContent = fmt(expense);
+  document.getElementById('balanceTotal').textContent = fmt(income - expense);
+  document.getElementById('monthLine').textContent = (cfg.MONTH || '').replace('-', ' 年 ') + ' 月 · 静态备份快照（' + (cfg.SNAPSHOT_AT || '') + '）';
+  if ((cfg.BUDGETS || []).length) {
+    var html = '<table><tr><th>类别</th><th>预算</th></tr>';
+    cfg.BUDGETS.forEach(function (b) {
+      html += '<tr><td>' + (b.category || '总预算') + '</td><td>' + fmt(b.amount) + '</td></tr>';
+    });
+    document.getElementById('budgetList').innerHTML = html + '</table>';
+  }
+  if ((cfg.TRANSACTIONS || []).length) {
+    var rows = '<table><tr><th>日期</th><th>类别</th><th>备注</th><th>金额</th></tr>';
+    cfg.TRANSACTIONS.forEach(function (t) {
+      rows += '<tr><td>' + (t.date || '') + '</td><td>' + (t.category || '') + '</td><td>' + (t.note || '') + '</td><td>' + (t.type === 'income' ? '+' : '-') + fmt(t.amount) + '</td></tr>';
+    });
+    document.getElementById('txList').innerHTML = rows + '</table>';
+  }
+</script>
+</body>
+</html>

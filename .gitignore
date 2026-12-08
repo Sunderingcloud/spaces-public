@@ -1,0 +1,22 @@
+# Obsidian 本地设置与回收站，不进 GitHub
+.obsidian/
+.trash/
+**/.obsidian/
+**/.trash/
+
+# 同步记录与临时文件（在仓库目录外，不应出现在这里，防御性排除）
+*.muse-github-snapshot-sync.json
+*.muse-github-snapshot-sync.json.tmp-*
+
+# 机密，绝不进仓库
+*.pem
+*.key
+id_rsa*
+.env
+*.env
+*secret*
+*credentials*
+*token*
+
+# 大文件防御：单文件 >100MB GitHub 会拦截，>25MB 不要用网页上传
+# 大文件走第二异地备份，不要硬塞进 Git

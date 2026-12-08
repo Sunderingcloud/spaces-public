@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>塔罗 · 镜子占卜</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#171226;color:#f2ead8;line-height:1.65}
+header{padding:28px 18px 10px;text-align:center}h1{margin:0;font-size:30px;letter-spacing:4px}header p{color:#c9b98f;margin:8px 0 0}
+/* Cross-document View Transitions (item 9, mode a): names verified
+   against the live space — 塔罗标题 / 塔罗图标. */
+@view-transition{navigation:auto}
+.vt-space-title{view-transition-name:塔罗标题}
+.vt-space-icon{display:block;font-size:34px;view-transition-name:塔罗图标}
+::view-transition-group(塔罗标题),::view-transition-group(塔罗图标){animation-duration:380ms;animation-timing-function:cubic-bezier(.32,.72,0,1)}
+@media (max-width:760px){::view-transition-group(塔罗标题),::view-transition-group(塔罗图标){animation-duration:560ms}}
+@media (prefers-reduced-motion:reduce){::view-transition-group(*){animation:none}::view-transition-old(*),::view-transition-new(*){animation-duration:.15s}}
+nav{position:relative;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:14px}
+nav .pill{position:absolute;top:14px;left:0;width:0;height:0;background:#2c2140;border:1px solid #6b558a;border-radius:999px;transform-origin:left center;pointer-events:none;z-index:0;will-change:transform}
+nav button{position:relative;z-index:1;background:transparent;color:#f2ead8;border:1px solid transparent;border-radius:999px;padding:9px 18px;cursor:pointer;font-size:15px}
+nav button.active{background:transparent;color:#e8c87e;border-color:transparent;font-weight:700}
+main{max-width:920px;margin:0 auto;padding:0 16px 60px}section{display:none}section.active{display:block}
+.card{background:#241a38;border:1px solid #4a3a68;border-radius:14px;padding:18px;margin:14px 0}
+h2{font-size:21px;margin:4px 0 10px}h3{font-size:17px;color:#e8c87e;margin:16px 0 6px}
+label{display:block;font-weight:700;margin:12px 0 4px}
+input[type=text],textarea,select{width:100%;padding:11px;border-radius:9px;border:1px solid #6b558a;background:#171226;color:#f2ead8;font-size:15px}
+textarea{min-height:74px;resize:vertical}
+button.primary{background:#c9a86a;color:#171226;border:0;border-radius:10px;padding:12px 22px;font-size:16px;font-weight:700;cursor:pointer;margin-top:12px}
+button.ghost{background:transparent;color:#e8c87e;border:1px solid #6b558a;border-radius:9px;padding:7px 13px;cursor:pointer;margin:4px 4px 0 0}
+.spread-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:8px}
+.spread{border:1px solid #6b558a;border-radius:11px;padding:12px;cursor:pointer;background:#2c2140}
+.spread.sel{border-color:#c9a86a;outline:2px solid #c9a86a}.spread b{display:block}.spread small{color:#c9b98f}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.tarot-card{background:#f7efdc;color:#241a38;border-radius:12px;padding:14px;min-height:150px}
+.tarot-card.rev{background:#e8dcc0}.tarot-card .pos{font-size:12px;color:#7a5a1e;font-weight:700}
+.tarot-card h4{margin:6px 0;font-size:17px}.tarot-card .kw{color:#8a6d1f;font-size:13px}
+.tag{display:inline-block;background:#c9a86a;color:#171226;border-radius:999px;padding:2px 9px;font-size:12px;margin-right:5px}
+.warn{background:#5a1f1f;border:1px solid #c0392b;border-radius:11px;padding:14px;margin:12px 0}
+.check{border:1px dashed #c9a86a;border-radius:11px;padding:12px;margin:12px 0}.check li{margin:4px 0}
+.muted{color:#c9b98f;font-size:13px}.mono{font-family:ui-monospace,monospace;font-size:13px;word-break:break-all}
+.lib-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:9px}
+.lib-item{background:#2c2140;border:1px solid #4a3a68;border-radius:10px;padding:10px;cursor:pointer}
+.lib-item b{display:block;font-size:14px}.lib-item small{color:#c9b98f}
+footer{max-width:920px;margin:0 auto;padding:0 16px 40px;color:#a99a78;font-size:13px;text-align:center}
+.hidden{display:none}
+/* ===== 过渡改造（design-transitions.md 为准；只改状态间过渡，不改功能/内容/落位） ===== */
+:root{--ease:cubic-bezier(.32,.72,0,1);--dur-pill:425ms;--dur-full:575ms;--dur-flip:320ms}
+@media (min-width:768px){:root{--dur-pill:283ms;--dur-full:383ms;--dur-flip:213ms}}
+nav button:focus-visible,.spread:focus-visible,.lib-item:focus-visible,.tarot-card:focus-visible,.hist-item:focus-visible{outline:2px solid #c9a86a;outline-offset:2px}
+section.enter-from-left,section.enter-from-right{animation:tab-enter var(--dur-pill) var(--ease) both}
+@keyframes tab-enter{from{opacity:0;transform:translateX(var(--enter-x,0))}to{opacity:1;transform:translateX(0)}}
+.lib-item,.hist-item,.tarot-card{will-change:transform,opacity}
+.lib-item.lib-leaving{opacity:0;transition:opacity 120ms ease}
+.tarot-card h4{transform-origin:left center}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:150ms!important;animation-iteration-count:1!important;transition-duration:150ms!important}
+  nav .pill,.lib-item,.hist-item,.tarot-card,section{transform:none!important}
+  section.enter-from-left,section.enter-from-right{animation:tab-fade 150ms ease both}
+  @keyframes tab-fade{from{opacity:0}to{opacity:1}}
+}
+</style>
+</head>
+<body>
+<header><span class="vt-space-icon" aria-hidden="true">🃏</span><h1 class="vt-space-title">塔罗 · 镜子占卜</h1><p>78 张牌 · 6 种牌阵 · 真随机抽牌 · 数据只存在你的浏览器里</p></header>
+<nav>
+<div class="pill" id="tabPill" aria-hidden="true"></div>
+<button data-tab="read" class="active">① 占卜</button>
+<button data-tab="daily">② 每日一牌</button>
+<button data-tab="library">③ 牌库</button>
+<button data-tab="history">④ 历史</button>
+</nav>
+<main>
+
+<!-- ============ ① 占卜 ============ -->
+<section id="tab-read" class="active">
+<div class="card">
+<h2>占卜</h2>
+<p class="muted">塔罗是镜子，不是水晶球。它帮你看清当下的状态与选择，不预测注定的未来。</p>
+<label for="q">你的问题（写具体一点，例如：这周我想跟上司谈加薪，该怎么准备？）</label>
+<input type="text" id="q" placeholder="写下一个具体问题">
+<label for="anchor">锚点：过去一周里，你做过什么 / 回避过什么？（写一件具体的事）</label>
+<textarea id="anchor" placeholder="例如：上周三我回避了跟同事当面谈分工，只在群里发了消息。"></textarea>
+<div id="harmWarn" class="warn hidden"><b>请先停一下。</b>如果你现在有伤害自己的想法，请不要独自承受：立即拨打中国心理援助热线 <b>400-161-9995</b>，或联系你信任的人、前往最近的医院急诊。你的安全比任何一次占卜都重要。本次占卜已暂停。</div>
+<label>选择牌阵</label>
+<div class="spread-grid" id="spreadGrid"></div>
+<button class="primary" id="drawBtn">抽牌</button>
+<p class="muted" id="drawMeta"></p>
+</div>
+<div id="reading"></div>
+</section>
+
+<!-- ============ ② 每日一牌 ============ -->
+<section id="tab-daily">
+<div class="card">
+<h2>每日一牌</h2>
+<p class="muted">同一天抽到同一张牌（按日期做种子），适合早上抽、晚上复盘。</p>
+<button class="primary" id="dailyBtn">抽今日之牌</button>
+<div id="dailyResult"></div>
+<label for="dailyReview">今晚复盘：今天这张牌应验 / 没应验在哪里？写一件具体的事。</label>
+<textarea id="dailyReview" placeholder="例如：今天开会时我确实先听完了对方的意见，才开口。"></textarea>
+<button class="ghost" id="dailySaveBtn">保存今日复盘到历史</button>
+<p class="muted" id="dailySaved"></p>
+</div>
+</section>
+
+<!-- ============ ③ 牌库 ============ -->
+<section id="tab-library">
+<div class="card">
+<h2>牌库 · 78 张牌</h2>
+<input type="text" id="libSearch" placeholder="按牌名 / 关键词搜索，例如：星星、选择、勇气">
+<label for="libFilter">筛选</label>
+<select id="libFilter">
+<option value="all">全部 78 张</option>
+<option value="大阿卡纳">大阿卡纳（22）</option>
+<option value="权杖">权杖</option><option value="圣杯">圣杯</option>
+<option value="宝剑">宝剑</option><option value="星币">星币</option>
+</select>
+<div class="lib-grid" id="libGrid" style="margin-top:12px"></div>
+<div id="libDetail"></div>
+</div>
+</section>
+
+<!-- ============ ④ 历史 ============ -->
+<section id="tab-history">
+<div class="card">
+<h2>历史记录</h2>
+<p class="muted">只保存在这台设备的浏览器 localStorage 里，不上传、不共享。清空浏览器数据会一并清除。</p>
+<button class="ghost" id="clearHistoryBtn">清空全部历史</button>
+<div id="historyList"></div>
+</div>
+</section>
+</main>
+<footer>
+<p>免责声明：本站内容仅供娱乐与自我反思参考，不构成医疗、法律、投资或重大人生决策建议。<br>
+牌显示的是当下能量，你的选择随时可以改变走向。</p>
+<p>如有自伤想法，请拨打中国心理援助热线 400-161-9995，或联系信任的人 / 前往医院急诊。</p>
+</footer>
+<script src="config.js"></script>
+<script>
+"use strict";
+const CFG = (typeof TAROT_CONFIG !== "undefined") ? TAROT_CONFIG : {};
+const ALLOW_REVERSED = CFG.ALLOW_REVERSED !== false;
+const REVERSED_RATE = typeof CFG.REVERSED_RATE === "number" ? CFG.REVERSED_RATE : 0.3;
+const DEFAULT_SPREAD = CFG.DEFAULT_SPREAD || "three";
+const STORAGE_KEY = CFG.STORAGE_KEY || "tarot_readings_v1";
+const MAX_HISTORY = CFG.MAX_HISTORY || 100;
+const BANNED_VAGUE = ["注意沟通","保持平衡","相信直觉","一切都会好"];
+const HARM_WORDS = ["自杀","自残","想死","不想活","结束生命","伤害自己"];
+function hasHarm(t){ return HARM_WORDS.some(w => (t||"").includes(w)); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function randomSeedHex(){ const a=new Uint8Array(16); crypto.getRandomValues(a); return Array.from(a).map(b=>b.toString(16).padStart(2,"0")).join(""); }
+function shuffledDeck(){
+  const d=[...DECK]; const rand=new Uint32Array(d.length);
+  crypto.getRandomValues(rand);
+  for(let i=d.length-1;i>0;i--){ const j=rand[i]%(i+1); [d[i],d[j]]=[d[j],d[i]]; }
+  return d;
+}
+function hashStr(s){ let h=2166136261; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return h>>>0; }
+function seededRand(seed){ let a=seed>>>0; return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+
+/* ===== 过渡 helpers（条目 5/1/4/6/7；以 design-transitions.md 为准）=====
+   只用 transform 做位移/缩放；淡入淡出只用 opacity；减弱动态只留约 150ms 淡入淡出。 */
+const RMQ = window.matchMedia("(prefers-reduced-motion: reduce)");
+const reducedMotion = () => RMQ.matches;
+const isDesktop = () => window.matchMedia("(min-width: 768px)").matches;
+const EASE = "cubic-bezier(.32,.72,0,1)";
+const DUR = { pill: () => isDesktop() ? 283 : 425, full: () => isDesktop() ? 383 : 575, flip: () => isDesktop() ? 213 : 320 };
+const STAGGER = 25; /* 列表交错 20-50ms，单元素延迟封顶 12 档，避免 78 项长尾 */
+let lastLibTrigger = null;
+function fadeOnly(el){ el.animate([{opacity:0},{opacity:1}],{duration:150,easing:"ease",fill:"both"}); }
+function rectsOf(els){ const m=new Map(); els.forEach(el=>{ if(el && el.isConnected) m.set(el, el.getBoundingClientRect()); }); return m; }
+/* FLIP：旧坐标 -> 新坐标；跨行时离行帧与入行帧落在同一 offset 0.5，换行在一帧内完成，禁止斜穿网格。 */
+function animateFlip(el, oldR, newR, gridR, dur, delay){
+  if(!oldR || !newR) return;
+  if(reducedMotion()){ fadeOnly(el); return; }
+  const dx = oldR.left - newR.left, dy = oldR.top - newR.top;
+  if(Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) return;
+  const sameRow = Math.abs(oldR.top - newR.top) < 1;
+  let kf;
+  if(sameRow || !gridR){
+    kf = [{transform:`translate(${dx}px,${dy}px)`},{transform:"translate(0,0)"}];
+  } else {
+    const exitX = (gridR.right - newR.width) - newR.left;   /* 原行末尾离开 */
+    const entryX = gridR.left - newR.left;                  /* 下一行开头进入 */
+    kf = [
+      {transform:`translate(${dx}px,${dy}px)`,offset:0},
+      {transform:`translate(${exitX}px,${dy}px)`,offset:0.5},
+      {transform:`translate(${entryX}px,0)`,offset:0.5},
+      {transform:"translate(0,0)",offset:1}
+    ];
+  }
+  el.animate(kf,{duration:dur,delay:delay||0,easing:"ease-in-out",fill:"both"});
+}
+/* 条目 1：标签栏共用胶囊（模式 g）——前缘先走、后缘跟进，途中伸展、最长处高度压缩约 15%。 */
+function placePill(btn, animate){
+  const pill = document.getElementById("tabPill"); if(!pill || !btn) return;
+  const nav = btn.parentElement, nr = nav.getBoundingClientRect(), br = btn.getBoundingClientRect();
+  const target = {left: br.left - nr.left, top: br.top - nr.top, width: br.width, height: br.height};
+  const old = {left: parseFloat(pill.style.left) || target.left, width: parseFloat(pill.style.width) || target.width};
+  pill.style.left = target.left + "px"; pill.style.top = target.top + "px";
+  pill.style.width = target.width + "px"; pill.style.height = target.height + "px";
+  if(!animate || reducedMotion() || !pill.style.width) return;
+  const dx = old.left - target.left, sx = old.width / target.width;
+  if(Math.abs(dx) < 0.5 && Math.abs(sx - 1) < 0.01) return;
+  const stretch = Math.min(1.6, 1 + Math.abs(dx) / target.width * 0.9); /* 途中伸展 */
+  pill.animate([
+    {transform:`translateX(${dx}px) scaleX(${sx}) scaleY(1)`,offset:0},
+    {transform:`translateX(${dx * 0.5}px) scaleX(${stretch}) scaleY(0.85)`,offset:0.5},
+    {transform:"translateX(0) scaleX(1) scaleY(1)",offset:1}
+  ],{duration:DUR.pill(),easing:EASE,fill:"both"});
+}
+/* 条目 7：抽牌结果卡展开（模式 b）——从牌阵选择区位置展开，标题同行缩放，解读文字展开大半后淡入。 */
+let readingAnims = [];
+function cancelReadingAnims(){
+  readingAnims.forEach(a=>{ try{ a.cancel(); }catch(e){} }); readingAnims = [];
+  document.querySelectorAll("#reading .tarot-card").forEach(el=>{
+    el.getAnimations().forEach(a=>a.cancel());
+    el.querySelectorAll("h4,p").forEach(n=>n.getAnimations().forEach(a=>a.cancel()));
+  });
+}
+function animateReadingCards(fromRect){
+  const cards = [...document.querySelectorAll("#reading .tarot-card")];
+  const h2 = document.querySelector("#reading h2");
+  if(h2){ h2.setAttribute("tabindex","-1"); h2.focus({preventScroll:true}); }
+  if(!cards.length || !fromRect) return; /* 空牌阵：无卡可展，只做焦点管理 */
+  const dur = DUR.full();
+  if(reducedMotion()){ cards.forEach(fadeOnly); return; }
+  const cx = fromRect.left + fromRect.width / 2, cy = fromRect.top + fromRect.height / 2;
+  cards.forEach((el,i)=>{
+    const nr = el.getBoundingClientRect();
+    const dx = cx - (nr.left + nr.width / 2), dy = cy - (nr.top + nr.height / 2);
+    const sx = Math.max(0.2, Math.min(1, fromRect.width / nr.width));
+    const sy = Math.max(0.2, Math.min(1, fromRect.height / nr.height));
+    const delay = Math.min(i, 12) * 35; /* 多张牌交错 20-50ms */
+    readingAnims.push(el.animate(
+      [{transform:`translate(${dx}px,${dy}px) scale(${sx},${sy})`,opacity:0},
+       {transform:"translate(0,0) scale(1,1)",opacity:1}],
+      {duration:dur,delay:delay,easing:EASE,fill:"both"}));
+    const h4 = el.querySelector("h4");
+    if(h4) readingAnims.push(h4.animate(
+      [{transform:"scale(0.6)",opacity:0},{transform:"scale(1)",opacity:1}],
+      {duration:dur,delay:delay,easing:EASE,fill:"both"}));
+    el.querySelectorAll("p").forEach(p=>readingAnims.push(p.animate(
+      [{opacity:0},{opacity:1}],
+      {duration:dur * 0.45,delay:delay + dur * 0.55,easing:"ease",fill:"both"}))); /* 展开大半（55%）后淡入 */
+  });
+}
+/* 条目 5：Esc 关闭/退回焦点。 */
+document.addEventListener("keydown", e=>{
+  if(e.key !== "Escape") return;
+  const detail = document.getElementById("libDetail");
+  if(detail && detail.innerHTML.trim() && detail.contains(document.activeElement)){
+    detail.innerHTML = "";
+    if(lastLibTrigger) lastLibTrigger.focus();
+    return;
+  }
+  if(document.getElementById("reading").contains(document.activeElement)){
+    document.getElementById("drawBtn").focus();
+  }
+});
+
+/* ===== 牌库数据：78 张牌 =====
+释义为本站原创的简明解读（非照抄任何书籍），供娱乐与自我反思参考。 */
+const MAJORS = [
+{id:0,name:"愚者",en:"The Fool",suit:"大阿卡纳",up:["新的开始","信任","冒险"],upText:"一张白纸的出发点。你手里资源不多，但方向是新的，值得先走一小步试试。别等万事俱备，先用一次低成本尝试验证想法。",rev:["鲁莽","逃避责任","原地打转"],revText:"想出发却总在拖延，或者不做准备就乱冲。先分清：你是害怕失败，还是根本没想清楚要什么。把第一步缩小到今天能做的事。"},
+{id:1,name:"魔术师",en:"The Magician",suit:"大阿卡纳",up:["专注","行动力","把想法变现"],upText:"你手上其实已经有需要的工具和人脉，缺的是集中火力做一件事。选定一个目标，在本周内拿出一个看得见的成果，而不是同时开三个头。",rev:["分心","空有想法","操纵"],revText:"想法很多，落地很少；或者总想用技巧走捷径。回到基本功：每天固定一段时间，只做那件最关键的事。"},
+{id:2,name:"女祭司",en:"The High Priestess",suit:"大阿卡纳",up:["直觉","观察","暂不行动"],upText:"答案不在外面吵闹的建议里，在你已经注意到的细节中。先别急着表态，多听、多看、记下让你在意的信号，等信息齐了再决定。",rev:["忽视直觉","信息过载","秘密"],revText:"你心里其实有判断，却被别人的声音盖住了；或者有些信息被刻意隐瞒了。先核对事实，别凭猜测下结论。"},
+{id:3,name:"女皇",en:"The Empress",suit:"大阿卡纳",up:["滋养","创造","丰盛"],upText:"适合照顾、培育、让事情慢慢长大的一段时间。无论是项目、关系还是身体，都需要持续投入而不是催熟。先把基础照顾好，成果会跟上来。",rev:["过度付出","创造力堵塞","依赖"],revText:"一直在照顾别人，自己的事却被搁置了；或者付出没有得到回应。先收回一部分精力，照顾好自己的节奏。"},
+{id:4,name:"皇帝",en:"The Emperor",suit:"大阿卡纳",up:["秩序","规则","掌控"],upText:"现在需要的是结构：定规则、定时间表、定负责人。把模糊的约定写下来，谁负责什么、什么时候交付，都讲清楚，局面会立刻稳下来。",rev:["控制过头","僵化","权威冲突"],revText:"规则变成了束缚，或者有人用职位压人。检查一下：这条规则还在解决问题吗？如果不是，改掉它。"},
+{id:5,name:"教皇",en:"The Hierophant",suit:"大阿卡纳",up:["传统","学习","请教前辈"],upText:"别急着创新，先向有经验的人学一套成熟做法。按流程走一遍，你会发现很多坑前人已经帮你踩过了。适合报名课程、找导师、读一本经典。",rev:["盲从","教条","反叛"],revText:"一直在按别人的规矩活，却忘了问自己认不认同。区分哪些规则是保护，哪些只是习惯；只保留前者。"},
+{id:6,name:"恋人",en:"The Lovers",suit:"大阿卡纳",up:["选择","真诚","价值观一致"],upText:"一个需要按价值观做选择的时间点。不要只看眼前得失，问自己：五年后回头看，哪个选择更像你想成为的人？选那个，然后承担它的代价。",rev:["犹豫","价值观冲突","关系失衡"],revText:"两个选择各有利弊，或者关系里一方一直在让步。把各自真正的需求摊开说，别用冷战代替沟通。"},
+{id:7,name:"战车",en:"The Chariot",suit:"大阿卡纳",up:["意志","推进","赢得主动"],upText:"方向已定，现在靠的是执行力。把大目标拆成每周可交付的小目标，每天推进一点，别被途中的杂音拉偏方向。主动权在你手里。",rev:["失控","方向混乱","蛮干"],revText:"拉车的力量方向不一致：想做的事和必须做的事在打架。先停下来统一方向，否则越努力偏得越远。"},
+{id:8,name:"力量",en:"Strength",suit:"大阿卡纳",up:["耐心","内在勇气","温柔地坚持"],upText:"不是硬碰硬，而是用耐心驯服局面。面对难缠的人或难熬的阶段，稳住情绪、一次只处理一个问题，你的韧性比对方的强硬更持久。",rev:["自我怀疑","压抑情绪","逞强"],revText:"表面上撑着，内心已经很累了。承认累不是软弱，先休息、求助，再谈坚持。"},
+{id:9,name:"隐士",en:"The Hermit",suit:"大阿卡纳",up:["独处","反思","寻找答案"],upText:"适合暂时退后一步、独自想清楚。关掉一部分社交和信息输入，给自己一段不被打扰的时间，答案往往在安静里浮现。",rev:["孤立","过度内耗","拒绝帮助"],revText:"独处变成了逃避，越想越钻牛角尖。设定一个独处期限，到期就找一个人聊聊，把想法说出来检验。"},
+{id:10,name:"命运之轮",en:"Wheel of Fortune",suit:"大阿卡纳",up:["转折","时机","周期变化"],upText:"局面正在转动，旧的僵局松动了。顺势而为比硬扛更有效：留意本周出现的新机会，抓住一个具体入口，别只等运气。",rev:["时机未到","反复","被动"],revText:"事情卡住了，或者总在重复同样的模式。先找出那个重复的环节，改掉它，而不是换个地方重蹈覆辙。"},
+{id:11,name:"正义",en:"Justice",suit:"大阿卡纳",up:["公平","权衡","承担后果"],upText:"是时候把账算清楚了：谁付出了什么、谁该负责什么。按事实和约定来判断，不偏袒、不逃避，一个公正的决定能让关系长久。",rev:["不公","推卸责任","判断失真"],revText:"有人在逃避责任，或者判断被偏见带偏了。回到证据和约定本身，少谈立场，多谈事实。"},
+{id:12,name:"倒吊人",en:"The Hanged Man",suit:"大阿卡纳",up:["暂停","换角度","等待"],upText:"现在硬推没有用，换个角度看问题。主动暂停一周，观察局面、收集信息，你会发现之前执着的解法并不是唯一解法。",rev:["白白拖延","牺牲无意义","拒绝改变视角"],revText:"停太久了，暂停变成了拖延。问自己：我还在等什么具体信息？如果等不到，就先做最小的尝试。"},
+{id:13,name:"死神",en:"Death",suit:"大阿卡纳",up:["结束","转变","放下旧物"],upText:"一段关系、一个习惯或一个阶段该结束了。结束不是失败，是给新东西腾地方。先体面地收尾，再谈下一步。",rev:["抗拒改变","拖着不放","害怕结束"],revText:"明知该结束，却因为害怕未知而拖着。拖延的代价比结束更大：先做一个小了断，例如删掉、交接、说清楚。"},
+{id:14,name:"节制",en:"Temperance",suit:"大阿卡纳",up:["调和","适度","长期主义"],upText:"别走极端，把对立的两边调和起来：工作与休息、投入与回报、快与慢。每天做一点，持续做，比一次爆发更有效。",rev:["失衡","走极端","急躁"],revText:"最近要么透支要么摆烂，没有中间态。先恢复一个基本作息和节奏，再谈进度。"},
+{id:15,name:"恶魔",en:"The Devil",suit:"大阿卡纳",up:["执念","依赖","看清束缚"],upText:"有什么东西绑住了你：一段关系、一种消费习惯、一个放不下的执念。先看清这条链子是你自己握着的——松开它，你比想象中自由。",rev:["开始松绑","看清操控","戒断"],revText:"你已经意识到束缚，正在尝试挣脱。别一次戒掉所有，先断掉最具体的那一个触发点。"},
+{id:16,name:"高塔",en:"The Tower",suit:"大阿卡纳",up:["突发变故","旧结构倒塌","真相"],upText:"一件意料之外的事打乱了计划，旧的安排撑不住了。先稳住基本盘：保住最重要的东西，再在废墟上重新规划，别急着原样重建。",rev:["危机延后","内在动摇","避免崩塌"],revText:"危机暂时没爆发，但地基已经松了。趁现在还有时间，主动修补最脆弱的那一环，别等它自己塌。"},
+{id:17,name:"星星",en:"The Star",suit:"大阿卡纳",up:["希望","方向","疗愈"],upText:"低谷之后出现了一个明确的方向。别急着跑，先把这个方向写下来，拆成三个月内可验证的小目标，希望需要具体的计划支撑。",rev:["信心不足","方向模糊","失望"],revText:"希望还在，但你不敢相信它。先做一件很小的、能带来正反馈的事，重建对自己的信任。"},
+{id:18,name:"月亮",en:"The Moon",suit:"大阿卡纳",up:["不安","未知","潜意识"],upText:"眼前的信息不完整，情绪容易放大未知。别在焦虑时做重大决定，先核对事实、睡一觉、跟信任的人聊聊，等雾散一点再行动。",rev:["迷雾散去","看清真相","焦虑缓解"],revText:"之前看不清的事开始明朗了。把新发现的事实写下来，对照你之前的担心，哪些是真的、哪些是想多了。"},
+{id:19,name:"太阳",en:"The Sun",suit:"大阿卡纳",up:["清晰","活力","好结果"],upText:"事情正在向好的方向发展，适合主动展示成果、推进合作。把你的进展大大方方说出来，别藏着，好消息需要被看见才能带来更多机会。",rev:["延迟的好消息","被低估","暂时阴云"],revText:"好结果在路上，但还没到；或者你的付出暂时没被看见。先把成果整理成别人看得懂的形式，再推一把。"},
+{id:20,name:"审判",en:"Judgement",suit:"大阿卡纳",up:["复盘","觉醒","重新出发"],upText:"适合认真复盘一次：过去这段你做对了什么、做错了什么，然后做一个清醒的新决定。不是自责，是带着经验重新出发。",rev:["自我批判","拒绝复盘","错过时机"],revText:"要么一直在自责，要么拒绝承认问题。把复盘写下来：事实、教训、下一步，只写这三项，不写情绪发泄。"},
+{id:21,name:"世界",en:"The World",suit:"大阿卡纳",up:["完成","圆满","新循环"],upText:"一个阶段圆满收尾了。先好好庆祝、总结、交接，再开启下一个循环。完成本身就是成果，别急着否定它。",rev:["差一步完成","未收尾","循环未闭合"],revText:"只差最后一步，却总也收不了尾。列出收尾清单，一项一项划掉，别让未完成的事一直耗着你。"}
+];
+/* 小阿卡纳：按花色主题 × 牌面含义组合生成，每张牌释义各不相同 */
+const SUITS = {
+"权杖":{en:"Wands",el:"火",theme:"行动、热情与推进",up:"主动推进、投入热情",rev:"热情耗尽、推进受阻"},
+"圣杯":{en:"Cups",el:"水",theme:"情感、关系与感受",up:"真诚表达、照顾感受",rev:"情绪压抑、关系失衡"},
+"宝剑":{en:"Swords",el:"风",theme:"思考、沟通与判断",up:"讲清事实、理性判断",rev:"言语冲突、思虑过重"},
+"星币":{en:"Pentacles",el:"土",theme:"物质、工作与身体",up:"踏实积累、照顾现实",rev:"资源紧张、只重结果"}
+};
+const RANKS = [
+{k:"Ace",n:"王牌",up:["新的开端","纯粹的能量"],upT:"一个干净的起点：这方面的能量刚刚出现，适合播种。先做一次小尝试，看看它能不能长大。",rev:["开端受阻","能量未用"],revT:"起点有了，但迟迟没动起来。先把第一步缩小到十分钟能完成的事。"},
+{k:"2",n:"二",up:["选择","观望"],upT:"站在十字路口，需要在两个方向之间做决定。先列出各自的代价，再选，别拖着不选。",rev:["拖延选择","信息不足"],revT:"迟迟选不出来，往往是信息不够。先去问一个关键问题，再决定。"},
+{k:"3",n:"三",up:["合作","初步成果"],upT:"事情开始有了初步成果，适合跟人合作、分享进展。把功劳分清楚，合作才能长久。",rev:["合作不顺","成果被忽视"],revT:"合作卡住了，或者成果没被看见。先把各自的期待说清楚，再谈分工。"},
+{k:"4",n:"四",up:["稳定","休息"],upT:"适合稳住、休息、守住已有成果。别贪多，先把现有的事做扎实。",rev:["停滞","过度保守"],revT:"稳过头变成了停滞。先动一个小地方，打破僵局。"},
+{k:"5",n:"五",up:["冲突","竞争"],upT:"出现了冲突或竞争，别回避。把分歧摆到桌面上谈，输赢之外，先看清各自真正想要什么。",rev:["冲突升级","内耗"],revT:"冲突已经在消耗大家了。先停火，约一个时间专门谈，别在气头上解决。"},
+{k:"6",n:"六",up:["好转","互助"],upT:"局面正在好转，适合接受帮助、也伸手帮人。把进展记录下来，别忘了是谁帮过你。",rev:["好转缓慢","付出不均"],revT:"好转比预期慢，或者总是一方在付出。先调整付出的节奏，别透支。"},
+{k:"7",n:"七",up:["坚持","守住立场"],upT:"需要守住自己的立场，别被多数声音带跑。先确认你的底线，再决定让步到哪里。",rev:["防守过度","孤军奋战"],revT:"一直在防守，累了。看看哪些仗不必打，省下力气给真正重要的事。"},
+{k:"8",n:"八",up:["快速推进","集中精力"],upT:"事情在加速，适合集中精力冲刺。先关掉干扰源，把最关键的那件事做完。",rev:["太赶","方向散乱"],revT:"太赶了，容易出错。先慢半拍，确认方向再加速。"},
+{k:"9",n:"九",up:["接近完成","韧性"],upT:"离目标很近了，靠韧性撑过去。别在最后关头松懈，先把收尾清单列出来。",rev:["疲惫","焦虑加重"],revT:"快到终点却最累。先休息一晚，明天只做收尾清单的第一项。"},
+{k:"10",n:"十",up:["完成","负担到顶"],upT:"一个阶段走到了头：要么圆满收尾，要么负担已经到顶。先收尾、卸下多余的担子，再谈下一步。",rev:["负担过重","迟迟不收尾"],revT:"背得太多了。列出你手上的事，砍掉或交出去至少一件。"},
+{k:"Page",n:"侍从",up:["学习","新消息"],upT:"像个学徒一样开始学：好奇、认真、不怕问笨问题。先找一个入门的练手任务。",rev:["三分钟热度","消息不实"],revT:"热情来得快去得也快，或者听到的消息还没核实。先做满一周，再判断要不要继续。"},
+{k:"Knight",n:"骑士",up:["行动","冲劲"],upT:"适合果断行动、主动出击。先定一个本周能交付的结果，冲着它去。",rev:["冲动","方向跑偏"],revT:"冲得太猛，方向可能偏了。行动前先确认目标，再出发。"},
+{k:"Queen",n:"王后",up:["成熟","滋养"],upT:"用成熟、稳重的方式处理这件事：照顾好人，也照顾好事。先听，再决定。",rev:["情绪化","过度操心"],revT:"操心太多，自己的事反而没顾上。先把自己的需求说出来。"},
+{k:"King",n:"国王",up:["掌控","担当"],upT:"该你站出来做决定、担责任了。先把规则和预期讲清楚，再授权给别人去做。",rev:["专断","责任过重"],revT:"要么管得太细，要么责任全压在一个人身上。先分出去一件具体的事。"}
+];
+const MINORS = [];
+for(const suitName of Object.keys(SUITS)){
+const s=SUITS[suitName];
+for(const r of RANKS){
+MINORS.push({id:100+MINORS.length, name:suitName+r.n, en:r.k+" of "+s.en, suit:suitName,
+up:[r.up[0], r.up[1], s.theme.split("、")[0]],
+upText:""+r.upT,
+rev:[r.rev[0], r.rev[1], s.theme.split("、")[0]],
+revText:""+r.revT});
+}
+}
+const DECK = [...MAJORS,...MINORS];
+const SPREADS = [
+{id:"single",name:"单张指引",n:1,time:"约 2 分钟",use:"今日指引 / 一个简单问题",positions:["指引"]},
+{id:"three",name:"三张时间流",n:3,time:"约 5 分钟",use:"看一段事态的发展",positions:["过去","现在","未来"]},
+{id:"choice",name:"二择一",n:5,time:"约 8 分钟",use:"在两个选择之间做决定。布局：选择A / 选择B / 关键因素 / 建议 / 结果",positions:["选择A","选择B","关键因素","建议","结果"]},
+{id:"relationship",name:"关系牌阵",n:5,time:"约 8 分钟",use:"看一段关系（伴侣、朋友、同事均可）。布局：你 / 对方 / 关系现状 / 障碍·助力 / 走向",positions:["你","对方","关系现状","障碍 / 助力","走向"]},
+{id:"horseshoe",name:"马蹄形",n:7,time:"约 10 分钟",use:"看一条时间线上的起伏",positions:["过去","现在","近期未来","建议","外部影响","希望 / 恐惧","结果"]},
+{id:"celtic",name:"凯尔特十字",n:10,time:"约 15 分钟",use:"复杂局面、需要全面复盘时",positions:["现状","挑战","过去根源","近期未来","你的态度","外部环境","希望 / 恐惧","他人看法","建议","最终结果"]}
+];
+
+/* ===== 占卜逻辑 ===== */
+let selectedSpread = DEFAULT_SPREAD, currentReading = null, currentDaily = null;
+const LENSES = ["镜子=当前状态","窗户=盲点","门=行动","锚=固定信念"];
+function pickLenses(i, rev){
+  const pool = rev ? ["窗户=盲点","锚=固定信念","镜子=当前状态"] : ["镜子=当前状态","门=行动","窗户=盲点"];
+  return [pool[i % pool.length], pool[(i+1) % pool.length]].slice(0, i%3===0 ? 1 : 2);
+}
+function renderSpreads(){
+  document.getElementById("spreadGrid").innerHTML = SPREADS.map(s=>
+    `<div class="spread ${s.id===selectedSpread?"sel":""}" data-id="${s.id}"><b>${esc(s.name)} · ${s.n} 张</b><small>${esc(s.time)} · ${esc(s.use)}</small></div>`).join("");
+  document.querySelectorAll(".spread").forEach(el=>el.onclick=()=>{selectedSpread=el.dataset.id; renderSpreads();});
+}
+function drawCards(spread){
+  const seed = randomSeedHex();
+  const deck = shuffledDeck();
+  const r = new Uint32Array(spread.n); crypto.getRandomValues(r);
+  const cards = deck.slice(0, spread.n).map((c,i)=>({card:c, reversed: ALLOW_REVERSED && (r[i]%100) < Math.round(REVERSED_RATE*100), position: spread.positions[i]}));
+  return {seed, time:new Date().toLocaleString("zh-CN"), cards};
+}
+function relationText(a,b){
+  if(a.card.suit===b.card.suit) return "同花色：两张牌在同一个领域里递进，前一张是后一张的原因或铺垫。";
+  if(a.card.suit==="大阿卡纳" && b.card.suit==="大阿卡纳") return "两张大牌相邻：这是转折点在对话，先看清大方向，再处理细节。";
+  if(a.reversed!==b.reversed) return "正逆交错：前一张的能量被后一张转折了——事情正在从一种状态转向另一种。";
+  return "相邻的两张牌在对话：前一张提出问题，后一张给出回应或下一步。";
+}
+function elementBalance(cards){
+  const count={}; cards.forEach(x=>{count[x.card.suit]=(count[x.card.suit]||0)+1;});
+  const suits=["权杖","圣杯","宝剑","星币"];
+  const missing=suits.filter(s=>!count[s]);
+  let t="元素分布："+Object.entries(count).map(([k,v])=>k+"×"+v).join("、")+"。";
+  if(missing.length) t+=" 缺少"+missing.join("、")+"：这方面可能被忽略了——"+(missing.includes("权杖")?"行动上缺一把火；":missing.includes("圣杯")?"感受上没被照顾到；":missing.includes("宝剑")?"事实和沟通上还没讲清；":"现实资源和身体上需要先顾好；");
+  return t;
+}
+function majorNote(cards){
+  const m=cards.filter(x=>x.card.suit==="大阿卡纳").length, p=m/cards.length;
+  if(p>0.5) return "大阿卡纳占 "+Math.round(p*100)+"%（超过一半）：这是个转折点，局面比日常选择更重要，先看清大方向再行动。";
+  if(p>=0.3) return "大阿卡纳占 "+Math.round(p*100)+"%：命运与选择各占一半——有些事你控制不了，但你的选择仍能改变走向。";
+  return "大阿卡纳占 "+Math.round(p*100)+"%（不到三成）：这更多是日常选择构成的局面，你的行动空间很大——改变从一件小事开始。";
+}
+function renderReading(reading, question, anchor, fromRect){
+  const spread = SPREADS.find(s=>s.id===reading.spreadId);
+  const cardsHtml = reading.cards.map((x,i)=>{
+    const c=x.card, kw=x.reversed?c.rev:c.up, txt=x.reversed?c.revText:c.upText;
+    const lenses=pickLenses(i,x.reversed);
+    return `<div class="tarot-card ${x.reversed?"rev":""}"><div class="pos">${esc(x.position)}${x.reversed?" · 逆位":" · 正位"}</div>
+    <h4>${esc(c.name)} · ${esc(c.en)}</h4><div class="kw">${kw.map(esc).join(" / ")}</div>
+    <p>${esc(txt)}</p><p><b>四维透镜：</b>${lenses.map(esc).join("；")}</p></div>`;
+  }).join("");
+  const relations = reading.cards.slice(1).map((x,i)=>`<li><b>${esc(reading.cards[i].position)} → ${esc(x.position)}：</b>${relationText(reading.cards[i],x)}</li>`).join("");
+  const arc = reading.cards.map((x,i)=>`${esc(x.position)}（${esc(x.card.name)}）`).join(" → ");
+  const last = reading.cards[reading.cards.length-1];
+  const action = `本周内（${new Date(Date.now()+7*864e5).toLocaleDateString("zh-CN")} 前），就“${esc((question||"这件事").slice(0,20))}”，做一件与「${esc(last.card.name)}」对应的具体事：${last.reversed?"先停下、核对、收尾":"先迈出、开口、推进"}一次，并把结果记下来。`;
+  const qRef = question ? `你的问题是“${esc(question.slice(0,40))}”，` : "";
+  const aRef = anchor ? `你提到过去一周“${esc(anchor.slice(0,40))}”，` : "";
+  const checks = [
+    (question||anchor) ? "✓ 引用了你问题 / 锚点里的具体细节，而不是空泛安慰" : "✗ 未提供问题或锚点——解读只能停留在牌面，请回去补一句具体的事",
+    "✓ 出口行动有明确时间（本周内）和具体动作，不是“注意沟通”之类空话",
+    "✓ 没有使用“你一定会”“注定”等断言；牌显示的是当下能量，你的选择随时可以改变走向"
+  ];
+  document.getElementById("reading").innerHTML = `<div class="card">
+  <h2>${esc(spread.name)} · 解读</h2>
+  <p class="muted mono">抽牌时间：${esc(reading.time)} · 随机种子：${esc(reading.seed)}（crypto.getRandomValues 真随机洗牌）</p>
+  <div class="cards">${cardsHtml}</div>
+  <h3>牌与牌的关系</h3><ul>${relations||"<li>单张牌：没有相邻关系，专注这一张牌的指引。</li>"}</ul>
+  <h3>元素平衡</h3><p>${esc(elementBalance(reading.cards))}</p>
+  <h3>大阿卡纳比例</h3><p>${esc(majorNote(reading.cards))}</p>
+  <h3>叙事弧线</h3><p>起点 → 张力 → 转折 → 出口 → 回响：${arc}。${qRef}${aRef}这条线不是预言，是你当下状态的倒影。</p>
+  <h3>出口：本周一个具体行动</h3><p><b>${action}</b></p>
+  <label for="actionInput">把你的行动写下来（具体到哪天、找谁、说什么/做什么）：</label>
+  <input type="text" id="actionInput" placeholder="例如：周三下午三点，约上司谈加薪，先讲我上季度做的三个成果。">
+  <div class="check"><h3 style="margin-top:0">反巴纳姆自查</h3><ul>${checks.map(c=>`<li>${esc(c)}</li>`).join("")}</ul></div>
+  <p>牌显示的是当下能量，你的选择随时可以改变走向。</p>
+  <button class="primary" id="saveBtn">保存这次占卜到历史</button>
+  <p class="muted" id="saveMsg"></p></div>`;
+  document.getElementById("saveBtn").onclick = ()=>{
+    const action = document.getElementById("actionInput").value.trim();
+    saveReading({...reading, spreadId:spread.id, question, anchor, action});
+    document.getElementById("saveMsg").textContent = "已保存到「历史」。";
+  };
+  animateReadingCards(fromRect);
+}
+document.getElementById("drawBtn").onclick = ()=>{
+  const q=document.getElementById("q").value.trim(), a=document.getElementById("anchor").value.trim();
+  const warn=document.getElementById("harmWarn");
+  if(hasHarm(q) || hasHarm(a)){ warn.classList.remove("hidden"); document.getElementById("reading").innerHTML=""; return; }
+  warn.classList.add("hidden");
+  if(!q){ alert("请先写下你的问题，越具体解读越有用。"); return; }
+  const spread=SPREADS.find(s=>s.id===selectedSpread);
+  const fromEl=document.querySelector(".spread.sel")||document.getElementById("drawBtn");
+  const fromRect=fromEl.getBoundingClientRect();
+  cancelReadingAnims(); /* 重新抽牌打断：从当前帧接管，不等上轮动画结束 */
+  const reading={...drawCards(spread), spreadId:spread.id};
+  currentReading=reading;
+  document.getElementById("drawMeta").textContent=`已抽 ${spread.n} 张 · 种子 ${reading.seed.slice(0,12)}… · ${reading.time}`;
+  renderReading(reading,q,a,fromRect);
+};
+/* ===== 历史 ===== */
+function loadHistory(){ try{ return JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]"); }catch(e){ return []; } }
+function saveReading(r){
+  const fromEl=document.activeElement;
+  const fromRect=(fromEl && fromEl.getBoundingClientRect) ? fromEl.getBoundingClientRect() : null;
+  const h=loadHistory(); const item={...r, id:Date.now(), review:""};
+  h.unshift(item); localStorage.setItem(STORAGE_KEY, JSON.stringify(h.slice(0,MAX_HISTORY)));
+  renderHistory({addedId:item.id, fromRect}); /* 新增从表单（保存按钮）位置移入 */
+}
+/* 条目 6（模式 h+f）：历史列表稳定 key（id），节点复用不重绘；新增移入、其余平移腾位；删除先淡出缩小再移除、其余平移补位。 */
+const histNodes = new Map();
+function bindHistItem(el, r){
+  el.querySelector("[data-save-review]").onclick=(e)=>{
+    const id=+e.currentTarget.dataset.saveReview; const h2=loadHistory();
+    const item=h2.find(x=>x.id===id);
+    if(item){ item.review=el.querySelector(`[data-review="${id}"]`).value; localStorage.setItem(STORAGE_KEY, JSON.stringify(h2)); e.currentTarget.textContent="已保存"; }
+  };
+  el.querySelector("[data-del]").onclick=()=>{
+    const id=r.id;
+    const finish=()=>{ localStorage.setItem(STORAGE_KEY, JSON.stringify(loadHistory().filter(x=>x.id!==id))); renderHistory(); };
+    if(reducedMotion()){ finish(); return; }
+    const a=el.animate([{opacity:1,transform:"scale(1)"},{opacity:0,transform:"scale(0.92)"}],{duration:200,easing:"ease",fill:"forwards"});
+    a.onfinish=finish;
+  };
+}
+function histItemEl(r, el){
+  el=el||document.createElement("div");
+  el.className="card hist-item"; el.dataset.key=String(r.id);
+  el.innerHTML=`<b>${esc(SPREADS.find(s=>s.id===r.spreadId)?.name||r.spreadId)}</b> <span class="muted">${esc(r.time||"")} · 种子 ${esc((r.seed||"").slice(0,12))}…</span>
+  <p>问题：${esc(r.question||"—")}</p>
+  <p>牌：${(r.cards||[]).map(x=>esc(x.card.name)+(x.reversed?"（逆）":"")).join("、")}</p>
+  ${r.action?`<p>行动：${esc(r.action)}</p>`:""}
+  <label>复盘笔记</label><textarea data-review="${r.id}" placeholder="后来怎么样了？写一件具体的事。">${esc(r.review||"")}</textarea>
+  <button class="ghost" data-save-review="${r.id}">保存复盘</button>
+  <button class="ghost" data-del="${r.id}">删除</button>`;
+  bindHistItem(el, r);
+  return el;
+}
+function renderHistory(opts){
+  opts=opts||{};
+  const h=loadHistory();
+  const listEl=document.getElementById("historyList");
+  const before=rectsOf([...histNodes.values()]);
+  if(!h.length){ histNodes.forEach(el=>el.remove()); histNodes.clear(); listEl.innerHTML="<p class='muted'>暂无历史。抽一次牌并保存，就会显示在这里。</p>"; return; }
+  const emptyMsg=listEl.querySelector("p.muted"); if(emptyMsg) emptyMsg.remove();
+  const keepIds=new Set(h.map(r=>String(r.id)));
+  [...histNodes.keys()].forEach(k=>{ if(!keepIds.has(k)){ histNodes.get(k).remove(); histNodes.delete(k); } });
+  h.forEach(r=>{
+    let el=histNodes.get(String(r.id));
+    if(!el){ el=histItemEl(r); histNodes.set(String(r.id), el); }
+    else if(document.activeElement!==el.querySelector("textarea")){
+      /* 节点复用：仅在复盘框未聚焦时同步内容，不丢正在输入的文字 */
+      const cur=el.querySelector("textarea"); const val=cur?cur.value:null;
+      histItemEl(r, el);
+      if(val!==null) el.querySelector("textarea").value=val;
+    }
+    listEl.appendChild(el);
+  });
+  const dur=DUR.flip();
+  h.forEach((r,i)=>{
+    const el=histNodes.get(String(r.id)), old=before.get(el);
+    if(opts.addedId===r.id && opts.fromRect){
+      if(reducedMotion()){ fadeOnly(el); return; }
+      const nr=el.getBoundingClientRect();
+      const dx=(opts.fromRect.left+opts.fromRect.width/2)-(nr.left+nr.width/2);
+      const dy=opts.fromRect.top-nr.top;
+      el.animate([{transform:`translate(${dx}px,${dy}px)`,opacity:0},{transform:"translate(0,0)",opacity:1}],
+        {duration:dur,easing:EASE,fill:"both"});
+    } else if(old){
+      animateFlip(el, old, el.getBoundingClientRect(), null, dur, Math.min(i,12)*STAGGER);
+    }
+  });
+}
+document.getElementById("clearHistoryBtn").onclick = ()=>{ if(confirm("确定清空全部历史吗？")){ localStorage.removeItem(STORAGE_KEY); renderHistory(); } };
+
+/* ===== 每日一牌 ===== */
+document.getElementById("dailyBtn").onclick = ()=>{
+  const today=new Date().toISOString().slice(0,10);
+  let idx;
+  if(CFG.DAILY_SAME_CARD_PER_DAY!==false){ const rnd=seededRand(hashStr("tarot-daily-"+today)); idx=Math.floor(rnd()*DECK.length); }
+  else { const r=new Uint32Array(1); crypto.getRandomValues(r); idx=r[0]%DECK.length; }
+  const c=DECK[idx]; const rev = ALLOW_REVERSED ? (hashStr(today+c.name)%100 < Math.round(REVERSED_RATE*100)) : false;
+  currentDaily={date:today, card:c, reversed:rev};
+  document.getElementById("dailyResult").innerHTML=`<div class="tarot-card" style="margin-top:12px"><div class="pos">${esc(today)}${rev?" · 逆位":" · 正位"}</div>
+  <h4>${esc(c.name)} · ${esc(c.en)}</h4><div class="kw">${(rev?c.rev:c.up).map(esc).join(" / ")}</div>
+  <p>${esc(rev?c.revText:c.upText)}</p><p class="muted">同一天重复抽牌会得到同一张牌（按日期做种子）。晚上回来写复盘。</p></div>`;
+};
+document.getElementById("dailySaveBtn").onclick = ()=>{
+  if(!currentDaily){ alert("请先抽今日之牌。"); return; }
+  const review=document.getElementById("dailyReview").value.trim();
+  saveReading({seed:"daily-"+currentDaily.date, time:currentDaily.date+" 每日一牌", spreadId:"single",
+    question:"每日一牌（"+currentDaily.date+"）", anchor:"", action:"",
+    cards:[{card:currentDaily.card, reversed:currentDaily.reversed, position:"今日指引"}]});
+  const h=loadHistory(); if(h[0]){ h[0].review=review; localStorage.setItem(STORAGE_KEY, JSON.stringify(h)); }
+  document.getElementById("dailySaved").textContent="已保存到历史。";
+};
+/* ===== 牌库 ===== */
+/* 条目 4（模式 d+h）：牌库搜索/筛选稳定 key（牌名唯一），节点复用不整 grid 重绘；
+   匹配项从原位置滑向结果列表，其余项前 25%-35% 淡出；网格重排 FLIP，跨行不斜穿。 */
+const libNodes = new Map();
+let libLeaveTimer = null, libFirstRender = true;
+function makeLibItem(c){
+  const el=document.createElement("div");
+  el.className="lib-item"; el.dataset.name=c.name; el.dataset.key=c.name;
+  el.setAttribute("tabindex","0");
+  el.innerHTML=`<b>${esc(c.name)} · ${esc(c.en)}</b><small>${esc(c.suit)} · ${esc(c.up.slice(0,2).join(" / "))}</small>`;
+  const open=()=>{
+    lastLibTrigger=el;
+    const d=DECK.find(x=>x.name===el.dataset.name);
+    document.getElementById("libDetail").innerHTML=`<div class="card"><h3 tabindex="-1">${esc(d.name)} · ${esc(d.en)}（${esc(d.suit)}）</h3>
+    <p><b>正位：</b>${d.up.map(esc).join(" / ")}<br>${esc(d.upText)}</p>
+    <p><b>逆位：</b>${d.rev.map(esc).join(" / ")}<br>${esc(d.revText)}</p></div>`;
+    document.getElementById("libDetail").querySelector("h3").focus({preventScroll:false});
+  };
+  el.onclick=open;
+  el.onkeydown=(e)=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); open(); } };
+  return el;
+}
+function renderLibrary(){
+  const q=(document.getElementById("libSearch").value||"").trim();
+  const f=document.getElementById("libFilter").value;
+  const list=DECK.filter(c=>{
+    if(f!=="all" && c.suit!==f) return false;
+    if(!q) return true;
+    return (c.name+c.en+c.up.join("")+c.rev.join("")).includes(q);
+  });
+  const grid=document.getElementById("libGrid");
+  const keep=new Set(list.map(c=>c.name));
+  const before=rectsOf([...libNodes.values()].filter(el=>keep.has(el.dataset.name)));
+  const leaving=[...libNodes.values()].filter(el=>!keep.has(el.dataset.name) && grid.contains(el));
+  const apply=()=>{
+    leaving.forEach(el=>el.remove());
+    grid.querySelector(".lib-empty")?.remove();
+    list.forEach(c=>{
+      let el=libNodes.get(c.name);
+      if(!el){ el=makeLibItem(c); libNodes.set(c.name, el); el.dataset.isNew="1"; }
+      else delete el.dataset.isNew;
+      el.classList.remove("lib-leaving"); /* 回删搜索词时，曾淡出的保留项恢复可见 */
+      grid.appendChild(el); /* 稳定 key：复用节点、按新顺序重排，不 innerHTML 重绘 */
+    });
+    [...libNodes.keys()].forEach(k=>{ if(!keep.has(k)) libNodes.delete(k); });
+    if(!list.length) grid.insertAdjacentHTML("beforeend","<p class='muted lib-empty'>没有找到匹配的牌。</p>");
+    if(libFirstRender){ libFirstRender=false; return; }
+    const gridR=grid.getBoundingClientRect(), dur=DUR.flip();
+    list.forEach((c,i)=>{
+      const el=libNodes.get(c.name), old=before.get(el);
+      if(el.dataset.isNew){
+        /* 终点新增项：位移过半（约 50%）后淡入 */
+        if(reducedMotion()){ fadeOnly(el); return; }
+        el.animate([{opacity:0},{opacity:1}],{duration:dur*0.5,delay:dur*0.5,easing:"ease",fill:"both"});
+        delete el.dataset.isNew;
+      } else if(old){
+        animateFlip(el, old, el.getBoundingClientRect(), gridR, dur, Math.min(i,12)*STAGGER);
+      }
+    });
+  };
+  if(reducedMotion() || !leaving.length || libFirstRender){ apply(); return; }
+  /* 其余项先在前 25%-35%（约 120ms）内淡出，再重排 */
+  leaving.forEach(el=>el.classList.add("lib-leaving"));
+  clearTimeout(libLeaveTimer);
+  libLeaveTimer=setTimeout(apply, 120);
+}
+document.getElementById("libSearch").oninput=renderLibrary;
+document.getElementById("libFilter").onchange=renderLibrary;
+/* ===== 标签页（条目 1 模式 g + 条目 5 焦点管理）===== */
+const TAB_ORDER=["read","daily","library","history"];
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  if(b.classList.contains("active")) return;
+  const prevBtn=document.querySelector("nav button.active");
+  const prevIdx=TAB_ORDER.indexOf(prevBtn?prevBtn.dataset.tab:"read");
+  const newIdx=TAB_ORDER.indexOf(b.dataset.tab);
+  document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active")); b.classList.add("active");
+  document.querySelectorAll("main section").forEach(s=>s.classList.remove("active"));
+  const sec=document.getElementById("tab-"+b.dataset.tab); sec.classList.add("active");
+  placePill(b, true);
+  /* 新内容在胶囊位移过半后，从所选标签同侧淡入 */
+  const dur=DUR.pill();
+  sec.classList.remove("enter-from-left","enter-from-right");
+  void sec.offsetWidth;
+  sec.style.setProperty("--enter-x", (newIdx>prevIdx?24:-24)+"px");
+  sec.style.animationDelay=reducedMotion()?"0ms":(dur*0.5)+"ms";
+  sec.style.animationDuration=reducedMotion()?"150ms":(dur*0.5)+"ms";
+  sec.classList.add(newIdx>prevIdx?"enter-from-right":"enter-from-left");
+  if(b.dataset.tab==="history") renderHistory();
+  if(b.dataset.tab==="library") renderLibrary();
+  const h2=sec.querySelector("h2");
+  if(h2){ h2.setAttribute("tabindex","-1"); h2.focus({preventScroll:true}); } /* 打开新状态焦点移至标题 */
+});
+window.addEventListener("resize", ()=>placePill(document.querySelector("nav button.active"), false));
+/* ===== 初始化 ===== */
+renderSpreads(); renderLibrary(); renderHistory();
+placePill(document.querySelector("nav button.active"), false); /* 首屏胶囊落位于默认标签，无动画 */
+</script>
+</body>
+</html>

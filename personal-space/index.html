@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>个人空间 · 画像 / 心理 / 健康 / 规划 / 指引</title>
+<script src="config.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:#1d1d1f;line-height:1.65;-webkit-font-smoothing:antialiased}
+header{padding:56px 20px 32px;text-align:center}
+header h1{margin:0;font-size:40px;font-weight:700;letter-spacing:-.5px}
+/* Cross-document View Transitions (item 9, mode a): names verified
+   against the live space — personal-space-title / personal-space-icon. */
+@view-transition{navigation:auto}
+.vt-space-title{view-transition-name:personal-space-title}
+.vt-space-icon{display:block;font-size:34px;view-transition-name:personal-space-icon}
+::view-transition-group(personal-space-title),::view-transition-group(personal-space-icon){animation-duration:385ms;animation-timing-function:cubic-bezier(.32,.72,0,1)}
+@media (max-width:760px){::view-transition-group(personal-space-title),::view-transition-group(personal-space-icon){animation-duration:575ms}}
+@media (prefers-reduced-motion:reduce){::view-transition-group(*){animation:none}::view-transition-old(*),::view-transition-new(*){animation-duration:.15s}}
+header p{margin:12px 0 0;color:#86868b;font-size:17px}
+header p.sub{font-size:14px}
+.crisis{max-width:980px;margin:0 auto 8px;padding:10px 16px;text-align:center;font-size:13px;color:#6e6e73;background:#f5f5f7;border-radius:12px}
+.crisis a{color:#0066cc}
+nav{position:sticky;top:0;background:rgba(255,255,255,.85);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid #d2d2d7;display:flex;justify-content:center;gap:4px;padding:10px;z-index:10}
+nav button{border:0;background:transparent;padding:9px 20px;border-radius:999px;cursor:pointer;font-size:16px;color:#1d1d1f;position:relative;z-index:1}
+nav button.active{color:#fff}
+#navPill{position:absolute;left:0;top:0;height:40px;width:80px;background:#0071e3;border-radius:999px;z-index:0;pointer-events:none;transform-origin:left center;will-change:transform}
+main{max-width:980px;margin:0 auto;padding:24px 20px 80px}
+section.page{display:none}
+section.page.active{display:block}
+.card{background:#f5f5f7;border-radius:18px;padding:24px;margin:18px 0}
+.card.white{background:#fff;border:1px solid #e5e5ea}
+h2{font-size:28px;margin:8px 0 8px;letter-spacing:-.5px}
+h3{font-size:19px;margin:20px 0 8px}
+.lead{color:#6e6e73;font-size:17px}
+.note{background:#f5f5f7;border-radius:12px;padding:14px 16px;font-size:14px;color:#6e6e73}
+.note.blue{background:#eef6ff;color:#00498a}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.chip{border:1px solid #d2d2d7;background:#fff;padding:8px 16px;border-radius:999px;cursor:pointer;font-size:15px}
+.chip:hover{border-color:#0071e3;color:#0071e3}
+.chip.sel{background:#0071e3;color:#fff;border-color:#0071e3}
+label{display:block;font-weight:600;margin:16px 0 6px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #d2d2d7;border-radius:12px;font-size:16px;background:#fff;font-family:inherit}
+textarea{min-height:96px;resize:vertical}
+button.primary{background:#0071e3;color:#fff;border:none;padding:12px 24px;border-radius:999px;font-size:16px;cursor:pointer;margin-top:16px}
+button.small{padding:7px 14px;border-radius:999px;border:1px solid #d2d2d7;background:#fff;cursor:pointer;margin:4px 4px 0 0;font-size:14px}
+button.small.danger{color:#c00;border-color:#e8b4b4}
+button.linklike{border:0;background:none;color:#0066cc;cursor:pointer;font-size:15px;padding:0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:16px 0}
+.stat{background:#f5f5f7;border-radius:16px;padding:16px;text-align:center}
+.stat b{display:block;font-size:28px;color:#0071e3}
+.stat span{font-size:14px;color:#6e6e73}
+.master-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.master{background:#f5f5f7;border-radius:18px;padding:20px}
+.master h3{margin:0 0 6px}
+.master.seal{display:inline-block;width:30px;height:30px;line-height:30px;text-align:center;background:#0071e3;color:#fff;border-radius:50%;font-size:16px;margin-right:8px;vertical-align:middle}
+.tag{display:inline-block;background:#e8e8ed;border-radius:999px;padding:2px 10px;font-size:13px;margin:2px 2px 2px 0}
+.test{border:1px solid #e5e5ea;border-radius:18px;padding:20px;margin:14px 0;background:#fff}
+.test h3{margin-top:0}
+.item{display:flex;gap:10px;align-items:flex-start;border-bottom:1px solid #e5e5ea;padding:12px 0}
+.item.done span.t{text-decoration:line-through;color:#86868b}
+.muted{color:#86868b;font-size:14px}
+.qblock{background:#fff;border:1px solid #e5e5ea;border-radius:16px;padding:18px;margin:12px 0}
+.qblock h4{margin:0 0 4px;font-size:16px}
+footer{text-align:center;color:#86868b;font-size:13px;padding:24px}
+footer a{color:#0066cc}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:150ms!important;transition-duration:150ms!important}::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation-duration:150ms!important}html{scroll-behavior:auto!important}}
+@media(max-width:600px){header h1{font-size:32px}header{padding:40px 16px 24px}}
+</style>
+</head>
+<body>
+<header>
+<span class="vt-space-icon" aria-hidden="true">👤</span>
+<h1 class="vt-space-title">个人空间</h1>
+<p>画像 · 心理 · 健康 · 规划 · 指引 — 了解自己，一步一步走</p>
+<p class="sub">亮色白蓝设计 · 参考 Apple 官网的简洁留白风格 · 数据只存在本机浏览器</p>
+</header>
+<div class="crisis">如果出现伤害自己的念头，请立即联系信任的人，或拨打中国心理援助热线 12356。AI 不能替代专业帮助。</div>
+<nav>
+<span id="navPill" aria-hidden="true"></span>
+<button data-page="profile" class="active">画像</button>
+<button data-page="psy">心理</button>
+<button data-page="health">健康</button>
+<button data-page="plan">规划</button>
+<button data-page="guide">指引</button>
+</nav>
+<main>
+
+<!-- 画像 -->
+<section id="page-profile" class="page active">
+<h2 tabindex="-1">个人画像</h2>
+<p class="lead">六个分段，由你自己填写。只按原文保存，不改写、不补全。填好之后可以生成一份综合画像。</p>
+<div class="stats" id="stats"></div>
+<div id="profileSections"></div>
+<div class="card">
+<h3>综合画像</h3>
+<p class="muted">静态版的综合画像由本机按你已填的分段、测评结果和访谈回答拼成一份小结（不联网、不调用外部服务），仅供自己回顾参考。</p>
+<button class="primary" id="synthBtn" type="button">生成综合画像</button>
+<div id="portraitList"></div>
+</div>
+</section>
+
+<!-- 心理 -->
+<section id="page-psy" class="page">
+<h2 tabindex="-1">心理画像</h2>
+<p class="lead">专业测评不在本页做山寨版。去官方入口测完，把结果和日期记回来；再回答下面的 12 道题，画像会越来越完整。</p>
+<h3>专业测评入口</h3>
+<div id="testList"></div>
+<div class="card white">
+<h3>记回一次测评结果</h3>
+<p class="muted">结果原文由你填写，不做任何改写。测评本身不准不怪我们，解读也只是参考。</p>
+<label for="testKey">测评</label><select id="testKey"></select>
+<label for="testDate">测评日期</label><input id="testDate" type="date">
+<label for="testResult">结果原文 *</label><textarea id="testResult" placeholder="例如：INTJ，四个维度里 I 和 T 偏好明显"></textarea>
+<label for="testNote">补充说明（可选）</label><textarea id="testNote" placeholder="例如：这次是睡前测的，状态一般"></textarea>
+<button class="primary" id="addTestBtn" type="button">保存这条结果</button>
+</div>
+<div id="savedTests"></div>
+<h3>我问你答 · 12 道题</h3>
+<p class="muted">每一题都先想一想再写，写具体的场景比写概括更有用。答案只存本机。</p>
+<div id="interviewList"></div>
+</section>
+
+<!-- 健康 -->
+<section id="page-health" class="page">
+<h2 tabindex="-1">健康</h2>
+<p class="lead">Apple 健康数据同步到这里只做回顾参考，不作医疗诊断。每天约 8:42 自动同步一次，页内也可手动同步；同步不是实时直播。周末没戴手表的日子记为未知，不按 0 算。</p>
+<div class="stats" id="healthStats"></div>
+<div class="card">
+<h3>同步状态</h3>
+<div id="healthStatus"></div>
+</div>
+<div class="card white">
+<h3>身体年龄估算</h3>
+<p class="muted">已按 ACSM 第 10 版重算：身体年龄 ≤22 岁（实际年龄 21 岁）。依据与修正见下方；仅为估算，不是医疗诊断。</p>
+<div id="bodyAge"></div>
+<label for="birthYear">出生年份</label><input id="birthYear" type="number" placeholder="例如：2003">
+<label for="sex">性别</label><select id="sex"><option value="">请选择</option><option value="male">男</option><option value="female">女</option></select>
+<button class="primary" id="saveHealthProfileBtn" type="button">保存身体信息</button>
+</div>
+<div class="card">
+<h3>压力趋势（HRV / 静息心率）</h3>
+<div id="healthStress"></div>
+</div>
+<h3>每日指标（17 项）</h3>
+<p class="muted">步数、距离、活动能量、静息能量、锻炼时间、站立时间、爬楼、心率（静息 / 平均 / 最低 / 最高）、心率变异性、步行心率、血氧、呼吸速率、最大摄氧量、步行速度。空间里每项指标卡带 14 天趋势；以下为最近一次同步的快照。周末没戴手表的日子记为未知，不按 0 算。</p>
+<div id="healthMetrics"></div>
+<h3>睡眠与锻炼记录</h3>
+<div id="healthSessions"></div>
+<p class="note blue">健康数据只存在本机浏览器，不上传。数值原样来自 Apple 健康同步结果，不编造、不补零；没有数据就显示“暂无”，不猜一个数填上去。</p>
+</section>
+
+<!-- 规划 -->
+<section id="page-plan" class="page">
+<h2 tabindex="-1">未来规划</h2>
+<p class="lead">按近 / 中 / 远分。先定截止日，再往回倒推。今天的第一件事，只定一个。</p>
+<div class="card white">
+<label for="newPlan">添加自己的事项 *</label>
+<input id="newPlan" placeholder="例如：每天静坐 10 分钟">
+<label for="newPlanSpan">时间跨度</label>
+<select id="newPlanSpan"><option value="近">近（本周 / 本月）</option><option value="中">中（三个月左右）</option><option value="远">远（一年及以上）</option></select>
+<label for="newPlanDue">截止日</label><input id="newPlanDue" type="date">
+<label for="newPlanNote">备注</label><input id="newPlanNote" placeholder="例如：睡前做，别拖到半夜">
+<button class="primary" id="addPlanBtn" type="button">加入规划</button>
+</div>
+<div id="planList"></div>
+</section>
+
+<!-- 指引 -->
+<section id="page-guide" class="page">
+<h2 tabindex="-1">祖师指引</h2>
+<p class="note">本页所有指引均为 <strong>AI 合成内容</strong>，不是祖师本人的原话，也不是任何宗派的权威定论。静态版的指引由本机按所选祖师的思想大意套用模板生成，仅供学习与自我反思参考；不提供医疗、法律、财务方面的决策建议。</p>
+<p>点一个最贴近你此刻困惑的类别：</p>
+<div class="chips" id="chips"></div>
+<div id="routeResult"></div>
+<h3>提问</h3>
+<form id="askForm">
+<label for="q">一句话说清困惑 *</label>
+<textarea id="q" required placeholder="例如：不知道该继续读书还是先工作。"></textarea>
+<label for="bg">背景：卡在哪里？想要答案还是想要一份计划？</label>
+<textarea id="bg" placeholder="例如：研二在读，实习和论文撞在一起，不知道先保哪边。"></textarea>
+<label for="cat">困惑类别</label><select id="cat"></select>
+<label for="span">时间跨度</label><select id="span"><option value="近">近（本周 / 本月）</option><option value="中">中（三个月左右）</option><option value="远">远（一年及以上）</option></select>
+<label for="master">选择祖师（或自动推荐）</label><select id="master"></select>
+<button class="primary" type="submit">生成指引</button>
+</form>
+<div id="guidance"></div>
+<h3>往期咨询</h3>
+<div id="historyList"></div>
+<h3>16 位祖师</h3>
+<p class="muted">以下“核心思想 / 代表著作”为概括性介绍，便于入门了解，不代表完整学术定论；引用的著作名仅作思想来源提示，不虚构原文逐字引文。</p>
+<div class="master-grid" id="masterGrid"></div>
+</section>
+</main>
+<footer>
+<p>个人空间 · 纯静态页面 · 数据只存在本机浏览器 · 不上传任何内容</p>
+<p>如有伤害自己的念头，请联系信任的人或拨打 12356。AI 不能替代专业帮助。</p>
+</footer>
+
+<script>
+const CFG = window.PS_CONFIG || {SHOW_SOURCES:true,SHOW_CRISIS_NOTE:true,STORAGE_KEY_PROFILE:'ps_profile_v1',STORAGE_KEY_TESTS:'ps_tests_v1',STORAGE_KEY_INTERVIEW:'ps_interview_v1',STORAGE_KEY_PLAN:'ps_plan_v1',STORAGE_KEY_HISTORY:'ps_consult_v1',STORAGE_KEY_PORTRAITS:'ps_portrait_v1'};
+if(CFG.SHOW_CRISIS_NOTE===false){document.querySelector('.crisis').style.display='none';}
+
+const PROFILE_SECTIONS=[
+{key:'basics',title:'基本情况',hint:'先把「你是谁、在哪、现在在做什么」说清楚：年龄、性别、所在地、是在读书还是工作、专业或职业、家庭大致情况。',example:'21 岁，男，在读本科，化学相关专业；平时住在学校，寒暑假回家；现在主要在忙课程和一个科研课题。'},
+{key:'experience',title:'经历',hint:'按时间顺序写对你影响大的经历：上过什么学、做过的事、参加过的项目或实习、关键转折点。不用写成简历，挑重要的写。',example:'2024 年入学读化学；大二进实验室做纳米材料课题，负责合成与表征；2025 年暑假投过实验室实习，还在等结果。'},
+{key:'values',title:'价值观',hint:'你做选择时真正看重什么：收入、稳定、自由度、成长空间、被认可、离家近……哪些能妥协、哪些不能，最好排个先后。',example:'最看重成长空间和自由度；收入有下限要求但不是第一位；不能接受长期重复、没有反馈的工作。'},
+{key:'strengths',title:'优势',hint:'你确实比一般人强、或被反复夸过的能力。最好每条带一个具体例子：空口说「学习能力强」，不如写清一次你是怎么快速上手新东西的。',example:'自学能力——曾用两周自学一门新软件并做出成品；分析能力——遇到问题习惯先拆结构再动手，同学常来问我思路。'},
+{key:'weaknesses',title:'短板',hint:'真实的短板和拖你后腿的习惯。写具体场景比写形容词有用：它在什么时候最明显、造成过什么后果、你试过怎么改。',example:'拖延——重要任务常拖到最后一晚才开始；公开表达紧张——上台汇报前会反复排练，临场还是容易忘词。'},
+{key:'goals',title:'目标与在意的事',hint:'近期想达成的、远一点想要的生活状态、眼下最在意或最焦虑的事，都可以写。有大概期限的，把时间也写上。',example:'今年内想把课题做出结果、投出实习；三年后希望进入相关行业或继续深造；现在最在意的是方向还没定下来。'}];
+const TESTS=[
+{key:'mbti',name:'MBTI 职业性格测试（官方）',measures:'测四个偏好维度（外向/内向、实感/直觉、思考/情感、判断/感知），得出 16 型中的一型。适合看自己的信息处理与决策偏好。',minutes:'约 20–30 分钟',costNote:'官方付费，页面标价约 $59.95 起，以官网为准',links:[{label:'MBTIonline 官方测评',note:'The Myers-Briggs Company 官方平台，市面上的免费「MBTI」多为仿制题，认准官方结果才有参考价值',url:'https://www.mbtionline.com/'}],resultHint:'例如：INTJ，四个维度里 I 和 T 偏好明显'},
+{key:'holland',name:'霍兰德职业兴趣测试（RIASEC）',measures:'测六类职业兴趣——现实型 R、研究型 I、艺术型 A、社会型 S、企业型 E、常规型 C，得出三字母兴趣代码，用来圈定适合的职业与专业方向。',minutes:'约 10–15 分钟',costNote:'O*NET 官方版免费；中文版基础结果免费，详细报告付费',links:[{label:'O*NET Interest Profiler（美国劳工部官方）',note:'免费、无需注册，英文界面；结果可直接对照 900 多种职业',url:'https://www.mynextmove.org/explore/ip'},{label:'霍兰德职业兴趣测试 · 中文版',note:'拾棠心理测试，90 题，中文作答；基础结果免费，详细报告页面标示 4.88–12.9 元',url:'https://www.xpsy.cc/testing/hldzyxq.html'}],resultHint:'例如：IAS（研究、艺术、社会），研究型分数最高'},
+{key:'bigfive',name:'大五人格测试（IPIP-NEO-120）',measures:'学术界最主流的人格模型：开放性、尽责性、外向性、宜人性、神经质五个维度及 30 个子维度，给出的是连续分数而不是类型标签。',minutes:'约 10 分钟 · 120 题',costNote:'免费，无需注册',links:[{label:'bigfive-test.com（IPIP-NEO-120）',note:'题目来自公共领域题库 IPIP，由宾州州立 John A. Johnson 整理；支持多语言，结果即时出',url:'https://bigfive-test.com/'}],resultHint:'例如：开放性 82、尽责性 68、外向性 54、宜人性 76、神经质 41'},
+{key:'wvi',name:'WVI 舒伯职业价值观测试',measures:'舒伯 1970 年编制：把职业价值观拆成内在价值、外在价值、外在报酬三大维度、15 个因子，看你在工作里真正不能妥协的是什么。',minutes:'约 9 分钟 · 60 题',costNote:'基础结果免费，详细报告付费（页面标示 4.88–12.9 元）',links:[{label:'WVI 舒伯职业价值观测试 · 中文版',note:'拾棠心理测试，中文作答；测完把前三位因子和总排序记回来',url:'https://www.xpsy.cc/testing/sbzyjzg.html'}],resultHint:'例如：最看重智力激发、独立性、创造性；经济报酬排位靠后'}];
+const INTERVIEW=[
+{group:'认识自己',key:'flow',question:'回想最近一次你特别投入、忘了时间的事——当时在做什么？',hint:'心流时刻往往指向你真正的兴趣与优势所在，写清当时的场景和感受。'},
+{group:'认识自己',key:'praised',question:'别人最常夸你的一点是什么？你自己认同吗？',hint:'外界看到的你和你眼中的自己，差在哪里，本身就是信息。'},
+{group:'认识自己',key:'flaw',question:'你最受不了自己的一点是什么？它在什么时候最明显？',hint:'不用修饰，写具体的场景：什么情况下它会冒出来、带来什么后果。'},
+{group:'价值观',key:'money-free',question:'如果钱完全不是问题，接下来三年你最想把时间花在什么上？',hint:'先放下「应该」，写你真正想过的日子，哪怕听起来不务正业。'},
+{group:'价值观',key:'non-negotiable',question:'在工作里，你最不能妥协的三件事是什么？',hint:'比如收入下限、稳定、自由度、成长空间、被人认可、离家近……排出先后。'},
+{group:'价值观',key:'envy',question:'你羡慕谁的生活？具体羡慕哪一部分？',hint:'羡慕是最诚实的价值观探测器：羡慕的往往不是那个人，而是他拥有的某种状态。'},
+{group:'经历与转折',key:'big-choice',question:'到目前为止，哪一次选择对你影响最大？现在回头看，你怎么评价它？',hint:'写清当时的处境、你为什么那样选、后来实际发生了什么。'},
+{group:'经历与转折',key:'hard-time',question:'你经历过最难的一段时间是怎么熬过来的？那段经历改变了你什么？',hint:'你当时靠什么撑住——人、信念、习惯，还是硬扛？这些就是你的韧性来源。'},
+{group:'关系与情绪',key:'stress',question:'压力大或情绪低落时，你通常会怎么做？有效吗？',hint:'写真实做法，不写「应该怎么做」。有没有哪次特别管用或特别不管用？'},
+{group:'关系与情绪',key:'conflict',question:'和人起冲突时，你一般是先忍、先说，还是先躲？事后通常怎么收场？',hint:'举一个最近的例子，比概括更能说明你的模式。'},
+{group:'未来',key:'three-years',question:'三年后你最希望自己的生活是什么样？描述其中普通的一天。',hint:'从早上醒来到晚上睡下：住在哪、在做什么、和谁在一起、心情如何。越具体越好。'},
+{group:'未来',key:'worst-case',question:'现在最让你焦虑的一件事是什么？如果最坏的结果发生，你打算怎么办？',hint:'把最坏情况写出来，往往会发现它没有想象中那么不可承受，剩下的焦虑就变小了。'}];
+const MASTERS=[
+{id:'longshu',name:'龙树',seal:'龙',era:'约2–3世纪 · 印度',tradition:'中观学派创始人',work:'《中论》',core:'诸法无自性，执著任何一边都会错过实相——先看清「非此即彼」本身就是困局。',suits:['重大抉择','人生方向','焦虑压力']},
+{id:'huineng',name:'慧能',seal:'慧',era:'唐 · 638–713',tradition:'禅宗六祖',work:'《坛经》',core:'自性本自具足，答案不在外面求——放下对「应该成为谁」的执着，看清当下的心。',suits:['自我成长','人生方向','焦虑压力']},
+{id:'xuanzang',name:'玄奘',seal:'奘',era:'唐 · 602–664',tradition:'唯识宗 · 译经家',work:'译《心经》，著《成唯识论》述记传统之源',core:'十七年西行求法：方向定了就不问远近，一步一步走完——长远之事靠的是持续与求真。',suits:['学业求知','职业选择','人生方向']},
+{id:'zhiyi',name:'智顗',seal:'顗',era:'隋 · 538–597',tradition:'天台宗创始人',work:'《摩诃止观》',core:'一念三千：心乱时先止、再观——把散乱的心收回来，事情的次第自然显现。',suits:['焦虑压力','学业求知','自我成长']},
+{id:'damo',name:'达摩',seal:'达',era:'南北朝',tradition:'禅宗初祖（传）',work:'《二入四行论》（传）',core:'面壁九年：起步最难的一段无人喝彩，耐得住冷板凳，才等得到转机。',suits:['职业选择','重大抉择','自我成长']},
+{id:'kumarajiva',name:'鸠摩罗什',seal:'什',era:'后秦 · 344–413',tradition:'译经家',work:'译《金刚经》《法华经》《维摩诘经》',core:'一生颠沛仍译经不辍：把难懂的道理说成人能懂的话，本身就是一种修行与本事。',suits:['学业求知','职业选择','关系情感']},
+{id:'fazang',name:'法藏',seal:'藏',era:'唐 · 643–712',tradition:'华严宗三祖',work:'《华严经探玄记》',core:'一即一切：你不是孤立地做选择，每个决定都牵动整张关系与因缘的网。',suits:['家庭','关系情感','重大抉择']},
+{id:'yongjia',name:'永嘉玄觉',seal:'觉',era:'唐 · 665–713',tradition:'禅宗',work:'《永嘉证道歌》',core:'行亦禅，坐亦禅：想通了就去做，在日常行走坐卧里验证，而不是只在脑子里盘算。',suits:['自我成长','焦虑压力','职业选择']},
+{id:'mazu',name:'马祖道一',seal:'马',era:'唐 · 709–788',tradition:'禅宗洪州宗',work:'《马祖道一禅师语录》',core:'平常心是道：不必等到「准备好了」或换个环境，就在眼前的日子里把事做好。',suits:['焦虑压力','职业选择','家庭']},
+{id:'baizhang',name:'百丈怀海',seal:'百',era:'唐 · 720–814',tradition:'禅宗 · 立清规',work:'《百丈清规》（传）',core:'一日不作，一日不食：规划再好也要落到每天的作息与劳作里，自律即自由。',suits:['自我成长','学业求知','职业选择']},
+{id:'linji',name:'临济义玄',seal:'济',era:'唐 ·?–867',tradition:'临济宗创始人',work:'《临济录》',core:'随处作主，立处皆真：别总等别人给答案、给认可，自己先站稳了做决定。',suits:['重大抉择','自我成长','职业选择']},
+{id:'shiqin',name:'世亲',seal:'亲',era:'约4–5世纪 · 印度',tradition:'唯识学大师',work:'《唯识三十论颂》',core:'万法唯识：很多困境先是心的投射——分清哪些是事实，哪些是自己的解读。',suits:['关系情感','焦虑压力','自我成长']},
+{id:'zongkaba',name:'宗喀巴',seal:'宗',era:'元末明初 · 1357–1419',tradition:'格鲁派创始人',work:'《菩提道次第广论》',core:'道次第：大事要拆成台阶，先共下士、再向上——次第对了，慢就是快。',suits:['学业求知','人生方向','自我成长']},
+{id:'ouyi',name:'蕅益智旭',seal:'蕅',era:'明 · 1599–1655',tradition:'明末四大高僧之一',work:'《蕅益大师全集》所收诸注疏',core:'阅遍诸宗后回归平实：比较太多家说法时，最后要落到自己真能践行的一条。',suits:['重大抉择','学业求知','人生方向']},
+{id:'hongyi',name:'弘一法师',seal:'弘',era:'清末民初 · 1880–1942',tradition:'律宗 · 李叔同',work:'编《格言别录》，著《弘一大师全集》',core:'人生每个阶段都可以重新选择活法；惜福、简朴、把小事做到极致，是后半程的答案。',suits:['人生方向','自我成长','家庭']},
+{id:'xuyun',name:'虚云老和尚',seal:'虚',era:'清末民初 · 1840–1959',tradition:'禅宗耆宿',work:'《虚云老和尚年谱》',core:'历尽磨难仍重兴道场：低谷不是终点，把眼前的这一炷香、这一件事守住即可。',suits:['焦虑压力','重大抉择','人生方向']}];
+const CATS=['人生方向','职业选择','学业求知','关系情感','家庭','自我成长','焦虑压力','重大抉择'];
+const byId=id=>MASTERS.find(m=>m.id===id);
+const byName=n=>MASTERS.find(m=>m.name===n);
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function load(k,def){try{const v=JSON.parse(localStorage.getItem(k));return v==null?def:v;}catch(e){return def;}}
+function save(k,v){localStorage.setItem(k,JSON.stringify(v));}
+/* ---- 连续过渡工具（依据 ~/workspace/refs/design-transitions.md；曲线 cubic-bezier(.32,.72,0,1)；手机胶囊 400-450ms / 桌面取三分之二；交错 20-50ms；减弱动态只留约 150ms 淡入淡出；只用 transform 做位移缩放） ---- */
+const PS_EASE='cubic-bezier(.32,.72,0,1)';
+const psReduced=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const psMobile=()=>window.matchMedia('(max-width:600px)').matches;
+const psUid=()=>'k'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+function psEnsureIds(arr){let c=false;arr.forEach(it=>{if(it&&!it.id){it.id=psUid();c=true;}});return c;}
+function psFadeOnly(el,dur){if(el)el.animate([{opacity:0},{opacity:1}],{duration:dur||150,easing:'ease-in-out'});}
+/* 列表 FLIP：先量旧位置，变更后量新位置，其余项用 transform 平移补位，交错 30ms */
+function psFlipShift(container,mutate){
+  const before=new Map();
+  Array.from(container.children).forEach(el=>{if(el.dataset.key)before.set(el.dataset.key,el.getBoundingClientRect().top);});
+  const created=mutate()||[];
+  Array.from(container.children).forEach((el,idx)=>{
+    const oldTop=before.get(el.dataset.key);
+    if(oldTop==null||psReduced())return;
+    const dy=oldTop-el.getBoundingClientRect().top;
+    if(Math.abs(dy)>1)el.animate([{transform:'translateY('+dy+'px)'},{transform:'translateY(0)'}],{duration:320,easing:'ease-in-out',delay:Math.min(idx*30,150)});
+  });
+  return created;
+}
+/* 新增项：从表单位置移入 */
+function psEnterFrom(el,fromEl){
+  if(!el||!fromEl)return;
+  if(psReduced()){psFadeOnly(el,150);return;}
+  const r=el.getBoundingClientRect(),f=fromEl.getBoundingClientRect();
+  const dx=(f.left+f.width/2)-(r.left+r.width/2),dy=(f.top+f.height/2)-(r.top+r.height/2);
+  el.animate([{transform:'translate('+dx+'px,'+dy+'px)',opacity:0},{transform:'translate(0,0)',opacity:1}],{duration:380,easing:PS_EASE});
+}
+/* 删除：先淡出缩小，再移除（回调里做真正的数据删除与补位） */
+function psAnimateDelete(container,key,done){
+  const el=key&&container.querySelector('[data-key="'+key+'"]');
+  if(!el||psReduced()){done();return;}
+  const a=el.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(.96)'}],{duration:240,easing:PS_EASE,fill:'forwards'});
+  a.onfinish=done;a.oncancel=done;
+}
+/* 稳定 key 的列表同步：复用已有节点、按 key 排序，只创建新增节点，不整列表 innerHTML 重绘 */
+function psSyncList(container,items,fill,emptyHtml){
+  if(!items.length){container.innerHTML=emptyHtml||'';return[];}
+  const existing=new Map();
+  Array.from(container.children).forEach(el=>{if(el.dataset.key)existing.set(el.dataset.key,el);else if(!el.dataset.keep)el.remove();});
+  const created=[];
+  items.forEach((item,i)=>{
+    let el=existing.get(item.id);
+    if(!el){el=document.createElement('div');el.dataset.key=item.id;created.push(el);}
+    else existing.delete(item.id);
+    fill(el,item,i);
+    container.appendChild(el);
+  });
+  existing.forEach(el=>el.remove());
+  return created;
+}
+/* 焦点管理（条目 5）：打开新状态焦点移至标题/首个控件，Esc 后退回触发元素 */
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape')return;
+  const a=document.activeElement;
+  const guideCard=document.querySelector('#guidance .card');
+  if(guideCard&&a&&guideCard.contains(a)){const b=document.querySelector('#askForm button[type="submit"]');if(b)b.focus();return;}
+  if(a&&a.closest&&a.closest('main')){const b=document.querySelector('nav button.active');if(b)b.focus();}
+});
+
+
+let profile=load(CFG.STORAGE_KEY_PROFILE,{});
+let tests=load(CFG.STORAGE_KEY_TESTS,[]);
+let interview=load(CFG.STORAGE_KEY_INTERVIEW,{});
+let plan=load(CFG.STORAGE_KEY_PLAN,[]);
+let history=load(CFG.STORAGE_KEY_HISTORY,[]);
+let portraits=load(CFG.STORAGE_KEY_PORTRAITS,[]);
+if(psEnsureIds(plan))save(CFG.STORAGE_KEY_PLAN,plan);
+if(psEnsureIds(tests))save(CFG.STORAGE_KEY_TESTS,tests);
+if(psEnsureIds(history))save(CFG.STORAGE_KEY_HISTORY,history);
+if(psEnsureIds(portraits))save(CFG.STORAGE_KEY_PORTRAITS,portraits);
+
+// 导航（条目 1：标签栏共用一颗选中胶囊，模式 g；条目 5：切页后焦点移至新页标题）
+const navPill=document.getElementById('navPill');
+const navBtns=Array.from(document.querySelectorAll('nav button'));
+function pillPlace(btn,animate){
+  const x=btn.offsetLeft,y=btn.offsetTop,w=btn.offsetWidth,h=btn.offsetHeight;
+  navPill.style.width=w+'px';navPill.style.height=h+'px';
+  const cur=navPill._pos||{x:x,y:y,w:w,h:h};
+  navPill._pos={x:x,y:y,w:w,h:h};
+  if(!animate||psReduced()){navPill.style.transform='translate('+x+'px,'+y+'px)';return;}
+  const dur=psMobile()?430:285;
+  const dist=Math.abs(x-cur.x);
+  const stretch=1+Math.min(.3,dist/300);
+  const midX=(cur.x+x)/2;
+  navPill.animate([
+    {transform:'translate('+cur.x+'px,'+cur.y+'px) scale(1,1)'},
+    {transform:'translate('+midX+'px,'+cur.y+'px) scale('+stretch+',0.85)',offset:.5},
+    {transform:'translate('+x+'px,'+y+'px) scale(1,1)'}
+  ],{duration:dur,easing:PS_EASE,fill:'forwards'});
+  navPill.style.transform='translate('+x+'px,'+y+'px)';
+}
+function navGo(b){
+  const oldBtn=document.querySelector('nav button.active');
+  const oldIdx=oldBtn?navBtns.indexOf(oldBtn):0;
+  const newIdx=navBtns.indexOf(b);
+  navBtns.forEach(x=>x.classList.remove('active'));b.classList.add('active');
+  pillPlace(b,oldBtn!==b);
+  document.querySelectorAll('section.page').forEach(p=>p.classList.remove('active'));
+  const page=document.getElementById('page-'+b.dataset.page);
+  page.classList.add('active');
+  window.scrollTo(0,0);
+  const dur=psMobile()?430:285;
+  if(!psReduced()&&oldBtn!==b){
+    const dir=newIdx>oldIdx?1:-1;
+    page.animate([
+      {opacity:0,transform:'translateX('+(dir*24)+'px)'},
+      {opacity:0,transform:'translateX('+(dir*24)+'px)',offset:.5},
+      {opacity:1,transform:'translateX(0)'}
+    ],{duration:dur,easing:PS_EASE,fill:'backwards'});
+  }else if(psReduced()){
+    psFadeOnly(page,150);
+  }
+  const h2=page.querySelector('h2');
+  if(h2)h2.focus({preventScroll:true});
+}
+navBtns.forEach(b=>b.addEventListener('click',()=>navGo(b)));
+pillPlace(document.querySelector('nav button.active'),false);
+window.addEventListener('resize',()=>pillPlace(document.querySelector('nav button.active'),false));
+function go(page){document.querySelector('nav button[data-page="'+page+'"]').click();}
+
+// 画像
+function renderStats(){
+const filled=PROFILE_SECTIONS.filter(s=>(profile[s.key]||'').trim()).length;
+const answered=INTERVIEW.filter(q=>(interview[q.key]||'').trim()).length;
+document.getElementById('stats').innerHTML=
+'<div class="stat"><b>'+filled+' / 6</b><span>画像已填分段</span></div>'+
+'<div class="stat"><b>'+tests.length+'</b><span>测评结果</span></div>'+
+'<div class="stat"><b>'+answered+' / 12</b><span>访谈已答</span></div>'+
+'<div class="stat"><b>'+plan.filter(p=>!p.done).length+'</b><span>未完成规划</span></div>'+
+'<div class="stat"><b>'+history.filter(h=>!h.resolved).length+'</b><span>未解疑惑</span></div>';
+}
+function renderProfile(){
+document.getElementById('profileSections').innerHTML=PROFILE_SECTIONS.map(s=>
+'<div class="card white"><h3>'+esc(s.title)+'</h3>'+
+(s.hint?'<p class="muted">'+esc(s.hint)+'</p>':'')+
+(s.example?'<p class="muted">示例：'+esc(s.example)+'</p>':'')+
+'<textarea id="sec-'+s.key+'" placeholder="写你自己的话，只按原文保存。">'+esc(profile[s.key]||'')+'</textarea>'+
+'<button class="primary" onclick="saveSection(\''+s.key+'\')">保存这段</button></div>').join('');
+}
+window.saveSection=function(key){
+profile[key]=document.getElementById('sec-'+key).value;
+save(CFG.STORAGE_KEY_PROFILE,profile);renderStats();alert('已保存：'+PROFILE_SECTIONS.find(s=>s.key===key).title);
+};
+function renderPortraits(){
+return psSyncList(document.getElementById('portraitList'),portraits,(el,p,i)=>{
+el.className='card white';
+el.innerHTML='<strong>'+esc(p.time)+'</strong><p>'+esc(p.text)+'</p><button class="small danger" onclick="delPortrait('+i+')">删除</button>';
+},'<p class="muted">还没有生成过综合画像。</p>');
+}
+window.delPortrait=function(i){const it=portraits[i];if(!it)return;psAnimateDelete(document.getElementById('portraitList'),it.id,()=>{portraits.splice(portraits.indexOf(it),1);save(CFG.STORAGE_KEY_PORTRAITS,portraits);psFlipShift(document.getElementById('portraitList'),()=>renderPortraits());});};
+document.getElementById('synthBtn').onclick=()=>{
+const filled=PROFILE_SECTIONS.filter(s=>(profile[s.key]||'').trim());
+if(!filled.length &&!tests.length &&!INTERVIEW.some(q=>(interview[q.key]||'').trim())){alert('先填一段画像、记一条测评或答一道题，再生成。');return;}
+let parts=[];
+filled.forEach(s=>parts.push(''+profile[s.key]));
+if(tests.length)parts.push(''+tests.map(t=>{const tn=TESTS.find(x=>x.key===t.key);return (tn?tn.name:t.key)+'：'+t.result;}).join('；'));
+const ans=INTERVIEW.filter(q=>(interview[q.key]||'').trim());
+if(ans.length)parts.push(''+ans.map(q=>q.question+' —— '+interview[q.key]).join('；'));
+const text='（静态版小结，仅供自己回顾）'+parts.join('\n\n');
+portraits.unshift({id:psUid(),time:new Date().toLocaleString('zh-CN'),text:text});
+save(CFG.STORAGE_KEY_PORTRAITS,portraits);
+psFlipShift(document.getElementById('portraitList'),()=>{const c=renderPortraits();psEnterFrom(c[0],document.getElementById('synthBtn'));return c;});
+};
+
+// 心理：测评入口
+document.getElementById('testList').innerHTML=TESTS.map(t=>
+'<div class="test"><h3>'+esc(t.name)+'</h3><p>'+esc(t.measures)+'</p>'+
+'<p class="muted">'+esc(t.minutes)+' · '+esc(t.costNote)+'</p>'+
+t.links.map(l=>'<p><a href="'+esc(l.url)+'" target="_blank" rel="noopener">'+esc(l.label)+' ↗</a><br><span class="muted">'+esc(l.note)+'</span></p>').join('')+
+'<p class="muted">结果示例：'+esc(t.resultHint)+'</p></div>').join('');
+const testSel=document.getElementById('testKey');
+TESTS.forEach(t=>{const o=document.createElement('option');o.value=t.key;o.textContent=t.name;testSel.appendChild(o);});
+function renderSavedTests(){
+const box=document.getElementById('savedTests');
+let head=box.querySelector('h3[data-keep]');
+if(tests.length&&!head){head=document.createElement('h3');head.dataset.keep='1';head.textContent='已记回的测评结果';box.prepend(head);}
+if(!tests.length&&head)head.remove();
+return psSyncList(box,tests,(el,t,i)=>{
+const tn=TESTS.find(x=>x.key===t.key);
+el.className='card white';
+el.innerHTML='<strong>'+esc(tn?tn.name:t.key)+'</strong> <span class="muted">'+esc(t.date||'')+'</span><p>'+esc(t.result)+'</p>'+(t.note?'<p class="muted">'+esc(t.note)+'</p>':'')+'<button class="small danger" onclick="delTest('+i+')">删除</button>';
+},'');
+}
+window.delTest=function(i){const it=tests[i];if(!it)return;psAnimateDelete(document.getElementById('savedTests'),it.id,()=>{tests.splice(tests.indexOf(it),1);save(CFG.STORAGE_KEY_TESTS,tests);psFlipShift(document.getElementById('savedTests'),()=>renderSavedTests());renderStats();});};
+document.getElementById('addTestBtn').onclick=()=>{
+const r=document.getElementById('testResult').value.trim();if(!r)return alert('请先写结果原文');
+tests.unshift({id:psUid(),key:testSel.value,date:document.getElementById('testDate').value,result:r,note:document.getElementById('testNote').value.trim()});
+save(CFG.STORAGE_KEY_TESTS,tests);
+document.getElementById('testResult').value='';document.getElementById('testNote').value='';
+psFlipShift(document.getElementById('savedTests'),()=>{const c=renderSavedTests();psEnterFrom(c[0],document.getElementById('addTestBtn'));return c;});
+renderStats();
+};
+// 心理：我问你答
+function renderInterview(){
+let lastGroup='';
+document.getElementById('interviewList').innerHTML=INTERVIEW.map(q=>{
+const g=q.group!==lastGroup?'<h3>'+esc(q.group)+'</h3>':'';lastGroup=q.group;
+return g+'<div class="qblock"><h4>'+esc(q.question)+'</h4><p class="muted">'+esc(q.hint)+'</p>'+
+'<textarea id="iq-'+q.key+'">'+esc(interview[q.key]||'')+'</textarea>'+
+'<button class="small" onclick="saveAnswer(\''+q.key+'\')">保存这道题</button></div>';}).join('');
+}
+window.saveAnswer=function(key){
+interview[key]=document.getElementById('iq-'+key).value;
+save(CFG.STORAGE_KEY_INTERVIEW,interview);renderStats();alert('已保存这道题的回答');
+};
+
+// 健康：演示数据，未同步真实数据。
+const HEALTH={
+snapshotDate:'2026-01-01',
+status:{hasData:false,dayCount:0,sleepCount:0,workoutCount:0,lastSyncedAt:'',earliestDate:'',latestDate:''},
+stress:{status:'暂无数据',score:0,hrvChangePct:0,restingHrChange:0,note:'暂无同步数据，演示为空。'},
+bodyAge:{status:'insufficient',missing:['最大摄氧量','静息心率','步数']},
+profile:{birthYear:2000,sex:'male'},
+days:[],sleepSessions:[],workoutSessions:[],
+metrics:[
+{key:'step_count',label:'步数',unit:'步',group:'活动'},{key:'distance_walking_running_meters',label:'步行/跑步距离',unit:'km',group:'活动'},
+{key:'active_energy_burned_kcal',label:'活动能量',unit:'千卡',group:'活动'},{key:'basal_energy_burned_kcal',label:'静息能量',unit:'千卡',group:'活动'},
+{key:'apple_exercise_time_sum',label:'锻炼时间',unit:'分钟',group:'活动'},{key:'apple_stand_time_sum',label:'站立时间',unit:'分钟',group:'活动'},
+{key:'flights_climbed',label:'爬楼层数',unit:'层',group:'活动'},{key:'resting_hr_average_bpm',label:'静息心率',unit:'次/分',group:'心脏'},
+{key:'hr_average_bpm',label:'平均心率',unit:'次/分',group:'心脏'},{key:'heart_rate_min',label:'最低心率',unit:'次/分',group:'心脏'},
+{key:'hr_max_bpm',label:'最高心率',unit:'次/分',group:'心脏'},{key:'heart_rate_variability_ms',label:'心率变异性 HRV',unit:'毫秒',group:'心脏'},
+{key:'walking_heart_rate_average_average',label:'步行平均心率',unit:'次/分',group:'心脏'},{key:'oxygen_saturation_average',label:'血氧饱和度',unit:'%',group:'身体'},
+{key:'respiratory_rate_average',label:'呼吸速率',unit:'次/分',group:'身体'},{key:'vo2_max',label:'最大摄氧量',unit:'ml/kg·min',group:'身体'},
+{key:'walking_speed_average',label:'步行速度',unit:'m/s',group:'身体'}]};
+let healthProfile=load(CFG.STORAGE_KEY_HEALTH,{birthYear:HEALTH.profile.birthYear,sex:HEALTH.profile.sex});
+function renderHealth(){
+document.getElementById('healthStats').innerHTML=
+'<div class="stat"><b>'+HEALTH.status.dayCount+'</b><span>已同步天数</span></div>'+
+'<div class="stat"><b>'+HEALTH.status.sleepCount+'</b><span>睡眠记录</span></div>'+
+'<div class="stat"><b>'+HEALTH.status.workoutCount+'</b><span>锻炼记录</span></div>'+
+'<div class="stat"><b>'+(HEALTH.status.hasData?'已同步':'未同步')+'</b><span>同步状态</span></div>';
+document.getElementById('healthStatus').innerHTML=HEALTH.status.hasData
+?'<p>演示数据，未同步真实健康数据。</p>'
+:'<p>还没有同步过 Apple 健康数据。快照日期 '+esc(HEALTH.snapshotDate)+'。空间里每天约 8:42 自动同步一次，页内也可手动同步；戴着手表多记录几天，数据会陆续出现在这里，指标卡带 14 天趋势。</p>';
+var ba=HEALTH.bodyAge;
+document.getElementById('bodyAge').innerHTML=ba.status==='insufficient'
+?'<p class="muted">暂不能估算，缺：'+ba.missing.map(esc).join('、')+'。</p>'
+:'<p><strong>身体年龄 ≤'+esc(String(ba.bodyAge))+' 岁</strong>（实际年龄 '+esc(String(ba.actualAge))+' 岁，相差 '+esc(String(ba.diffYears))+' 岁）</p>'
++'<p>依据：最大摄氧量 '+esc(String(ba.vo2max))+' ml/kg·min，对照'+esc(ba.standard)+'，'+esc(ba.ageGroup)+'组属“'+esc(ba.band)+'”档（'+esc(ba.bandRange)+'），'+esc(ba.percentile)+'，该组中位约 '+esc(String(ba.groupMedian))+'。</p>'
++'<p>修正：最近 7 个有记录的日子平均静息心率 '+esc(String(ba.restingHrAvg))+' 次/分，修正 '+esc(String(ba.restingHrAdjust))+' 岁；最近 7 天日均步数 '+esc(String(ba.stepsAvg))+' 步，修正 '+esc(String(ba.stepsAdjust))+' 岁；日均锻炼 '+esc(String(ba.exerciseAvgMin))+' 分钟。</p>'
++'<p class="muted">仅为估算，不是医疗诊断；体脂、血压、疾病史等都会影响真实的身体状态。</p>';
+document.getElementById('healthStress').innerHTML='<p>'+esc(HEALTH.stress.note)+'</p><p class="muted">按已同步的 HRV 与静息心率做趋势分析，对比基线，不是实时直播；身体明显不适时请及时就医。</p>';
+document.getElementById('healthMetrics').innerHTML='<div class="stats">'+HEALTH.metrics.map(m=>'<div class="stat"><b>—</b><span>'+esc(m.label)+'（'+esc(m.unit)+'）</span></div>').join('')+'</div><p class="muted">“—”表示该项暂无同步数据，不补零、不猜数。</p>';
+document.getElementById('healthSessions').innerHTML=(HEALTH.status.sleepCount||HEALTH.status.workoutCount)
+?'<p>睡眠 0 条，锻炼 0 条。（演示数据）</p>'
+:'<p class="muted">暂无睡眠与锻炼记录。</p>';
+document.getElementById('birthYear').value=healthProfile.birthYear||'';
+document.getElementById('sex').value=healthProfile.sex||'';
+}
+document.getElementById('saveHealthProfileBtn').onclick=()=>{
+healthProfile={birthYear:document.getElementById('birthYear').value.trim(),sex:document.getElementById('sex').value};
+save(CFG.STORAGE_KEY_HEALTH,healthProfile);alert('已保存身体信息（只存本机）');
+};
+
+// 规划
+function renderPlan(){
+return psSyncList(document.getElementById('planList'),plan,(el,p,i)=>{
+el.className='item '+(p.done?'done':'');
+el.innerHTML='<input type="checkbox" '+(p.done?'checked':'')+' onchange="togglePlan('+i+')">'+
+'<span class="t" style="flex:1">'+esc(p.text)+'<br><span class="muted">'+esc(p.span||'')+(p.due?' · 截止 '+esc(p.due):'')+(p.note?' · '+esc(p.note):'')+(p.from?' · '+esc(p.from):'')+'</span></span>'+
+'<button class="small danger" onclick="delPlan('+i+')">删除</button>';
+},'<p class="muted">还没有规划。先加一件今天能做的事。</p>');
+}
+window.togglePlan=function(i){plan[i].done=!plan[i].done;save(CFG.STORAGE_KEY_PLAN,plan);renderPlan();renderStats();};
+window.delPlan=function(i){const it=plan[i];if(!it)return;psAnimateDelete(document.getElementById('planList'),it.id,()=>{plan.splice(plan.indexOf(it),1);save(CFG.STORAGE_KEY_PLAN,plan);psFlipShift(document.getElementById('planList'),()=>renderPlan());renderStats();});};
+document.getElementById('addPlanBtn').onclick=()=>{
+const v=document.getElementById('newPlan').value.trim();if(!v)return alert('请先写一项内容');
+plan.push({id:psUid(),text:v,span:document.getElementById('newPlanSpan').value,due:document.getElementById('newPlanDue').value,note:document.getElementById('newPlanNote').value.trim(),done:false,from:'自己添加'});
+save(CFG.STORAGE_KEY_PLAN,plan);
+document.getElementById('newPlan').value='';document.getElementById('newPlanNote').value='';
+psFlipShift(document.getElementById('planList'),()=>{const c=renderPlan();psEnterFrom(c[0],document.getElementById('addPlanBtn'));return c;});
+renderStats();
+};
+
+// 指引
+const chipsEl=document.getElementById('chips');
+CATS.forEach(c=>{const b=document.createElement('button');b.className='chip';b.textContent=c;b.onclick=()=>{
+document.querySelectorAll('.chip').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+const rec=MASTERS.filter(m=>m.suits.includes(c)).slice(0,3);
+document.getElementById('cat').value=c;
+document.getElementById('routeResult').innerHTML='<div class="card"><h3>'+esc(c)+'</h3><p>推荐祖师（按适合的困惑类型）：</p>'+rec.map(m=>'<div class="master" style="margin:8px 0"><h3><span class="seal">'+esc(m.seal)+'</span>'+esc(m.name)+' · '+esc(m.tradition)+'</h3><p>'+esc(m.core)+'</p>'+(CFG.SHOW_SOURCES?'<p class="muted">代表著作：'+esc(m.work)+' · '+esc(m.era)+'</p>':'')+'</div>').join('')+'<button class="primary" onclick="goAsk(\''+esc(c)+'\')">用这个类别去提问 →</button></div>';
+const rh=document.getElementById('routeResult').querySelector('h3');if(rh){rh.setAttribute('tabindex','-1');rh.focus({preventScroll:true});}
+};chipsEl.appendChild(b);});
+window.goAsk=function(cat){document.getElementById('cat').value=cat;go('guide');document.getElementById('q').focus();};
+const catSel=document.getElementById('cat');
+CATS.forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c;catSel.appendChild(o);});
+const mSel=document.getElementById('master');
+const autoOpt=document.createElement('option');autoOpt.value='auto';autoOpt.textContent='自动推荐（按类别）';mSel.appendChild(autoOpt);
+MASTERS.forEach(m=>{const o=document.createElement('option');o.value=m.name;o.textContent=m.name+'（'+m.tradition+'）';mSel.appendChild(o);});
+document.getElementById('masterGrid').innerHTML=MASTERS.map(m=>
+'<div class="master"><h3><span class="seal">'+esc(m.seal)+'</span>'+esc(m.name)+'</h3>'+
+'<p><span class="tag">'+esc(m.tradition)+'</span><span class="tag">'+esc(m.era)+'</span></p>'+
+'<p>'+esc(m.core)+'</p><p><strong>适合：</strong>'+m.suits.map(esc).join('、')+'</p>'+
+(CFG.SHOW_SOURCES?'<p class="muted">代表著作：'+esc(m.work)+'</p>':'')+
+'<button class="small" onclick="askMaster(\''+esc(m.name)+'\')">向他提问</button></div>').join('');
+window.askMaster=function(name){mSel.value=name;go('guide');document.getElementById('q').focus();};
+function renderHistory(){
+return psSyncList(document.getElementById('historyList'),history,(el,h,i)=>{
+el.className='card white';
+el.innerHTML='<div><strong>'+esc(h.q)+'</strong> <span class="muted">'+esc(h.time)+' · '+esc(h.master)+' · '+esc(h.cat)+'</span><p>'+esc(h.summary)+'</p>'+
+'<label>复盘笔记</label><textarea onchange="saveNote('+i+',this.value)" placeholder="这次指引帮到了吗？哪一步做到了？">'+esc(h.note||'')+'</textarea>'+
+'<p><button class="small" onclick="markResolved('+i+')">'+(h.resolved?'✓ 已解惑':'标记为已解惑')+'</button> <button class="small danger" onclick="delHist('+i+')">删除</button></p></div>';
+},'<p class="muted">还没有咨询记录。去提问，生成一份指引，它会自动保存在这里。</p>');
+}
+window.saveNote=function(i,v){history[i].note=v;save(CFG.STORAGE_KEY_HISTORY,history);};
+window.markResolved=function(i){history[i].resolved=!history[i].resolved;save(CFG.STORAGE_KEY_HISTORY,history);renderHistory();renderStats();};
+window.delHist=function(i){if(!confirm('确定删除这条咨询记录吗？'))return;const it=history[i];if(!it)return;psAnimateDelete(document.getElementById('historyList'),it.id,()=>{history.splice(history.indexOf(it),1);save(CFG.STORAGE_KEY_HISTORY,history);psFlipShift(document.getElementById('historyList'),()=>renderHistory());renderStats();});};
+let lastSteps=[];
+document.getElementById('askForm').addEventListener('submit',e=>{
+e.preventDefault();
+const submitBtn=document.querySelector('#askForm button[type="submit"]');
+const q=document.getElementById('q').value.trim();if(!q)return alert('请先写一句话困惑');
+const bg=document.getElementById('bg').value.trim();
+const cat=document.getElementById('cat').value;
+const span=document.getElementById('span').value;
+let mName=mSel.value;
+if(mName==='auto'){const rec=MASTERS.filter(m=>m.suits.includes(cat));mName=rec.length?rec[0].name:'慧能';}
+const m=byName(mName);
+const stepsNear=['每天固定 10–20 分钟，按'+m.name+'的路子做一次小练习（静坐 / 读一段 / 写三行，选一种即可）','把困惑写成三行：事实、感受、想要的结果','睡前花 3 分钟回顾：今天哪一步做到了'];
+const stepsMid=['坚持 4 周同一做法，每周复盘一次，记录“有用 / 无用 / 想调整”','读一小段'+m.name+'相关的入门介绍，只读大意，不求读完','找一位有经验的朋友或老师聊一次，核对你的理解'];
+const stepsFar=['按'+m.name+'的次第走满一个周期（如三个月），再决定是否换路','把学到的一个方法稳定地带进日常生活','写一份自己的小结：我现在在哪一步，下一步是什么'];
+lastSteps=[stepsNear[0],stepsNear[1],stepsMid[0]];
+const questions=['这周我真正卡住的，是不懂、做不到，还是不敢选？','如果把目标缩小一半，我今天能做到哪一步？','一个月后，我希望自己在哪个具体行为上不一样？'];
+const html='<div class="card"><p class="note">静态版模板生成，不是 '+esc(m.name)+' 本人的原话；以下为按其思想大意整理的参考指引，不提供医疗、法律、财务决策建议。</p>'
++'<h3>推荐祖师：'+esc(m.name)+'（'+esc(m.tradition)+' · '+esc(m.era)+'）</h3>'
++(CFG.SHOW_SOURCES?'<p class="muted">代表著作：'+esc(m.work)+'</p>':'')
++'<h3>一、困惑本质</h3><p>你提到的困惑属于“'+esc(cat)+'”。表面是'+esc(q)+'，本质上往往是：方向不清、方法不稳，或对自己的期待过高。先把问题说清楚、把步子放小，比急着找一个终极答案更重要。'+(bg?'你补充的背景是：'+esc(bg):'')+'</p>'
++'<h3>二、'+esc(m.name)+'会怎么看（思想大意）</h3><p>'+esc(m.core)+'</p>'
++'<h3>三、步骤（时间跨度：'+esc(span)+'）</h3><p><strong>近期：</strong></p><ul>'+stepsNear.map(s=>'<li>'+s+'</li>').join('')+'</ul><p><strong>中期：</strong></p><ul>'+stepsMid.map(s=>'<li>'+s+'</li>').join('')+'</ul><p><strong>远景：</strong></p><ul>'+stepsFar.map(s=>'<li>'+s+'</li>').join('')+'</ul>'
++'<h3>四、本周一步</h3><p><strong>'+stepsNear[0]+'</strong></p>'
++'<h3>五、三个反思问题</h3><ol>'+questions.map(s=>'<li>'+s+'</li>').join('')+'</ol>'
++'<button class="primary" id="addStepsBtn" type="button">一键把步骤加入我的规划</button> '
++'<button class="small" type="button" onclick="go(\'plan\')">去看我的规划 →</button></div>';
+document.getElementById('guidance').innerHTML=html;
+document.getElementById('addStepsBtn').onclick=()=>{
+lastSteps.forEach(s=>plan.push({id:psUid(),text:s,done:false,from:m.name,span:span}));
+save(CFG.STORAGE_KEY_PLAN,plan);renderPlan();renderStats();alert('已加入我的规划');
+};
+history.unshift({id:psUid(),q:q,cat:cat,master:m.name,span:span,time:new Date().toLocaleString('zh-CN'),summary:'困惑本质：'+cat+'；本周一步：'+stepsNear[0],note:'',resolved:false});
+save(CFG.STORAGE_KEY_HISTORY,history);
+psFlipShift(document.getElementById('historyList'),()=>{const c=renderHistory();psEnterFrom(c[0],submitBtn);return c;});
+renderStats();
+/* 条目 8：指引结果从触发按钮位置展开（模式 b）——标题随卡片同行缩放，正文展开约 55% 后淡入，再平滑滚动到结果；只做过渡，不编造指引内容 */
+const guideBox=document.getElementById('guidance');
+const gCard=guideBox.querySelector('.card');
+const gTitle=gCard?gCard.querySelector('h3'):null;
+if(gTitle)gTitle.setAttribute('tabindex','-1');
+if(gCard&&psReduced()){
+  psFadeOnly(gCard,150);
+  guideBox.scrollIntoView({behavior:'auto'});
+  if(gTitle)gTitle.focus({preventScroll:true});
+}else if(gCard){
+  const br=submitBtn.getBoundingClientRect(),cr=gCard.getBoundingClientRect();
+  const dur=psMobile()?560:370;
+  const sx=Math.max(.05,br.width/cr.width),sy=Math.max(.05,br.height/cr.height);
+  const dx=br.left-cr.left,dy=br.top-cr.top;
+  gCard.style.transformOrigin='left top';
+  const kids=Array.from(gCard.children).filter(k=>k!==gTitle);
+  kids.forEach(k=>{k.style.opacity='0';});
+  const ga=gCard.animate([{transform:'translate('+dx+'px,'+dy+'px) scale('+sx+','+sy+')'},{transform:'translate(0,0) scale(1,1)'}],{duration:dur,easing:PS_EASE});
+  kids.forEach(k=>{k.animate([{opacity:0},{opacity:1}],{duration:Math.round(dur*.45),delay:Math.round(dur*.55),easing:'ease-in-out',fill:'backwards'});});
+  const gDone=()=>{kids.forEach(k=>{k.style.opacity='';});guideBox.scrollIntoView({behavior:'smooth'});if(gTitle)gTitle.focus({preventScroll:true});};
+  ga.onfinish=gDone;ga.oncancel=gDone;
+}
+});
+
+renderStats();renderProfile();renderPortraits();renderSavedTests();renderInterview();renderHealth();renderPlan();renderHistory();
+</script>
+</body>
+</html>
